@@ -53,6 +53,27 @@ jogo-packet-rush/
 sem depender de nós da árvore. Isso deixa as regras de rede fáceis de testar e
 de mudar sem mexer na interface.
 
+## Regras da simulação (`scripts/sim/network_simulator.gd`)
+
+- A rota é achada por **BFS** (menor número de saltos). O estado da busca é
+  `(dispositivo, já passou por roteador?)`.
+- Computadores e servidores **não repassam** pacotes; só switches e roteadores.
+- Origem e destino na mesma `/24` → basta cabo direto ou switch.
+  Em `/24` diferentes → a rota precisa passar por pelo menos um roteador.
+- Latência de um pacote = nº de cabos × `latencia_cabo` + `latency_ms` de cada
+  switch/roteador no caminho (valores padrão nas cenas `switch.tscn`/`router.tscn`).
+- Quando falha, o simulador descobre o motivo (sem cabo, host no meio do caminho,
+  redes diferentes sem roteador) e devolve um texto didático para o log.
+- Simplificações conscientes: roteador não tem interfaces/IPs por rede nem tabela
+  de rotas; não há congestionamento nem perda aleatória (ainda).
+
+## Vitória e estrelas
+
+- Vitória: perdas ≤ `perdas_permitidas` **e** todo pacote entregue com latência
+  ≤ `latencia_maxima`.
+- Estrelas (`LevelData.stars_for_cables`): até `cabos_ideais` = 3, um cabo a mais
+  = 2, mais que isso = 1.
+
 ## Convenções
 
 - **Identificadores em inglês** (convenção do Godot); **comentários, textos do jogo

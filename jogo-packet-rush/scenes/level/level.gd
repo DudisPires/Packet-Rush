@@ -208,4 +208,15 @@ func _finish_transmission() -> void:
 
 
 func _on_level_completed() -> void:
-	%ControlPanel.log_message("Objetivo cumprido!", ControlPanelLog.Kind.SUCCESS)
+	var cable_count: int = %NetworkArea.get_cables().size()
+	var stars := level.stars_for_cables(cable_count)
+	%HeaderStars.stars = stars
+	%NetworkArea.editing_enabled = false
+	%StartButton.disabled = true
+	%ControlPanel.log_message("Objetivo cumprido! %d cabo(s) usado(s) (ideal: %d) = %d estrela(s)." % [cable_count, level.ideal_cables, stars], ControlPanelLog.Kind.SUCCESS)
+
+	var summary := "Pacotes entregues: %d de %d\nLatência média: %d ms\nCabos usados: %d (ideal: %d)" % [
+		_latencies.size(), level.total_packets(), roundi(_average_latency()), cable_count, level.ideal_cables]
+	if stars < 3:
+		summary += "\n\nDica: dá para cumprir o objetivo usando menos cabos."
+	%VictoryDialog.show_result(stars, summary)

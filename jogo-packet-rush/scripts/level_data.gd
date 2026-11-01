@@ -31,3 +31,13 @@ func find_device(id: String) -> Dictionary:
 		if d.id == id:
 			return d
 	return {}
+
+
+## Estrelas pela eficiência: menos cabos = mais estrelas.
+## Até "cabos_ideais" = 3, um cabo a mais = 2, mais que isso = 1.
+func stars_for_cables(cable_count: int) -> int:
+	if cable_count <= ideal_cables:
+		return 3
+	if cable_count == ideal_cables + 1:
+		return 2
+	return 1
