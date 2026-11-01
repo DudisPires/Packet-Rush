@@ -4,6 +4,9 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/card.tscn" id="2"]
 [ext_resource type="Script" path="res://scenes/ui/star_rating.gd" id="3"]
 [ext_resource type="Script" path="res://scenes/ui/control_panel_log.gd" id="4"]
+[ext_resource type="Script" path="res://scenes/ui/device_palette.gd" id="5"]
+[ext_resource type="Script" path="res://scenes/ui/network_status.gd" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/network/network_area.tscn" id="7"]
 
 [node name="Level" type="Control"]
 layout_mode = 3
@@ -98,12 +101,17 @@ theme_override_constants/separation = 8
 unique_name_in_owner = true
 custom_minimum_size = Vector2(170, 0)
 layout_mode = 2
+script = ExtResource("5")
 title = "Dispositivos"
 
 [node name="NetworkFrame" type="PanelContainer" parent="Margin/Main/Body/LeftCenter/Top"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+
+[node name="NetworkArea" parent="Margin/Main/Body/LeftCenter/Top/NetworkFrame" instance=ExtResource("7")]
+unique_name_in_owner = true
+layout_mode = 2
 
 [node name="ControlPanel" parent="Margin/Main/Body/LeftCenter" instance=ExtResource("2")]
 unique_name_in_owner = true
@@ -142,4 +150,5 @@ text = "INICIAR TRANSMISSÃO"
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
+script = ExtResource("6")
 title = "Status da Rede"

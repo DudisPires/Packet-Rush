@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/devices/device.tscn" id="1"]
+
+[node name="Router" instance=ExtResource("1")]
+device_type = 2
+max_ports = 4
+latency_ms = 15
+
+[node name="Icon" parent="." index="0"]
+shape = 2

@@ -1,0 +1,21 @@
+{
+	"nome": "Fase 1 - Cabo Direto",
+	"objetivo": "Ligue o PC 1 ao PC 2 com um cabo de rede e envie 3 pacotes do PC 1 para o PC 2.",
+	"conceitos": [
+		"Cabo de rede (ligação física)",
+		"Endereço IP",
+		"Origem e destino dos pacotes"
+	],
+	"dica": "Clique em um dispositivo e depois em outro para ligar um cabo. Clique direito no cabo para removê-lo.",
+	"latencia_maxima": 50,
+	"perdas_permitidas": 0,
+	"cabos_ideais": 1,
+	"latencia_cabo": 10,
+	"dispositivos": [
+		{ "id": "pc1", "tipo": "computador", "nome": "PC 1", "ip": "192.168.1.10", "posicao": [0, 0] },
+		{ "id": "pc2", "tipo": "computador", "nome": "PC 2", "ip": "192.168.1.20", "posicao": [8, 0] }
+	],
+	"pacotes": [
+		{ "origem": "pc1", "destino": "pc2", "quantidade": 3 }
+	]
+}
