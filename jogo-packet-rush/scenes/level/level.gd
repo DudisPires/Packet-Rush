@@ -86,7 +86,6 @@ func _style_layout() -> void:
 	%NetworkFrame.get_theme_stylebox("panel").set_content_margin_all(1)
 	%Logo.add_theme_font_size_override("font_size", 26)
 	%Logo.add_theme_color_override("font_color", UIStyle.ACCENT)
-	%Tagline.add_theme_color_override("font_color", UIStyle.TEXT_DIM)
 	%LevelName.add_theme_font_size_override("font_size", 16)
 	UIStyle.apply_button(%MenuButton, UIStyle.ACCENT_SOFT, 14)
 	UIStyle.apply_button(%GlossaryButton, UIStyle.ACCENT_SOFT, 14)

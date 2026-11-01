@@ -58,11 +58,9 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "PACKET RUSH"
 
-[node name="Tagline" type="Label" parent="Margin/Main/Header/Row"]
-unique_name_in_owner = true
+[node name="Spacer" type="Control" parent="Margin/Main/Header/Row"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Aprenda Redes. Conecte o mundo."
 
 [node name="GlossaryButton" type="Button" parent="Margin/Main/Header/Row"]
 unique_name_in_owner = true
