@@ -7,6 +7,19 @@ var level: LevelData
 ## Label do card de informações que mostra quantos cabos estão em uso.
 var _cables_value: Label
 
+const PACKET_SCENE := preload("res://scenes/network/packet.tscn")
+## Velocidade da animação: segundos de animação para cada ms de latência.
+const ANIM_SECONDS_PER_MS := 0.03
+## Intervalo (s) entre a saída de um pacote e do próximo.
+const PACKET_INTERVAL := 0.35
+
+## Estado da transmissão em andamento.
+var _transmitting := false
+var _packets_sent := 0
+var _packets_lost := 0
+var _packets_in_flight := 0
+var _latencies: Array[int] = []
+
 
 func _ready() -> void:
 	_style_layout()
@@ -80,4 +93,119 @@ func _on_cables_changed(count: int) -> void:
 
 
 func _on_start_pressed() -> void:
-	%ControlPanel.log_message("Simulação ainda não implementada.", ControlPanelLog.Kind.WARNING)
+	if _transmitting:
+		return
+	_start_transmission()
+
+
+# --- Transmissão -------------------------------------------------------------
+
+func _start_transmission() -> void:
+	_transmitting = true
+	_packets_sent = 0
+	_packets_lost = 0
+	_packets_in_flight = 0
+	_latencies.clear()
+	%NetworkArea.editing_enabled = false
+	%StartButton.disabled = true
+	%StatusCard.reset(level.total_packets())
+	%StatusCard.set_state("Transmitindo...", UIStyle.ACCENT)
+	%ControlPanel.log_message("Iniciando transmissão de %d pacote(s)..." % level.total_packets())
+
+	# 1) Monta o grafo com a rede como está agora.
+	var graph := NetworkGraph.build(%NetworkArea.get_devices(), %NetworkArea.get_cables())
+
+	# 2) Calcula a rota de cada envio e explica no log.
+	var routes: Array[NetworkSimulator.RouteResult] = []
+	for entry in level.packets:
+		var route := NetworkSimulator.find_route(graph, entry.source, entry.destination, level.cable_latency_ms)
+		routes.append(route)
+		var header := "%s -> %s" % [graph.get_device_name(entry.source), graph.get_device_name(entry.destination)]
+		if route.success:
+			var names: Array[String] = []
+			for id in route.path:
+				names.append(graph.get_device_name(id))
+			%ControlPanel.log_message("%s: rota %s (%d ms)." % [header, " -> ".join(names), route.latency_ms], ControlPanelLog.Kind.SUCCESS)
+		else:
+			%ControlPanel.log_message("%s: FALHOU. %s" % [header, route.reason], ControlPanelLog.Kind.ERROR)
+
+	# 3) Solta os pacotes um a um (cada animação roda sozinha, sem esperar a anterior).
+	for i in level.packets.size():
+		for n in level.packets[i].count:
+			_send_packet(routes[i])
+			await get_tree().create_timer(PACKET_INTERVAL).timeout
+
+
+## Anima um pacote pela rota e contabiliza o resultado quando ele termina.
+func _send_packet(route: NetworkSimulator.RouteResult) -> void:
+	_packets_sent += 1
+	_packets_in_flight += 1
+	_refresh_status()
+
+	var packet: Packet = PACKET_SCENE.instantiate()
+	%NetworkArea.get_packets_layer().add_child(packet)
+
+	# Pontos da animação e tempo de cada trecho (proporcional à latência).
+	var points: Array[Vector2] = []
+	var durations: Array[float] = []
+	for idx in route.path.size():
+		var device: Device = %NetworkArea.get_device_by_id(route.path[idx])
+		points.append(device.position)
+		if idx > 0:
+			var hop_ms: int = level.cable_latency_ms + device.latency_ms
+			durations.append(hop_ms * ANIM_SECONDS_PER_MS)
+	await packet.travel(points, durations)
+
+	if route.success:
+		_latencies.append(route.latency_ms)
+		await packet.arrive()
+	else:
+		_packets_lost += 1
+		await packet.drop()
+
+	_packets_in_flight -= 1
+	_refresh_status()
+	if _packets_in_flight == 0 and _packets_sent == level.total_packets():
+		_finish_transmission()
+
+
+func _refresh_status() -> void:
+	%StatusCard.update_stats(_packets_sent, level.total_packets(), _average_latency(), _packets_lost)
+
+
+func _average_latency() -> float:
+	if _latencies.is_empty():
+		return -1.0
+	var total := 0
+	for l in _latencies:
+		total += l
+	return float(total) / _latencies.size()
+
+
+## Confere o objetivo da fase depois que todos os pacotes terminaram.
+func _finish_transmission() -> void:
+	_transmitting = false
+	%NetworkArea.editing_enabled = true
+	%StartButton.disabled = false
+
+	var max_latency := 0
+	for l in _latencies:
+		max_latency = maxi(max_latency, l)
+	var losses_ok := _packets_lost <= level.allowed_losses
+	var latency_ok := max_latency <= level.max_latency_ms
+
+	%ControlPanel.log_message("Transmissão concluída: %d entregue(s), %d perdido(s)." % [_latencies.size(), _packets_lost])
+	if not losses_ok:
+		%ControlPanel.log_message("Pacotes perdidos demais: %d (máximo permitido: %d). Corrija a rede e tente de novo." % [_packets_lost, level.allowed_losses], ControlPanelLog.Kind.ERROR)
+	if not latency_ok:
+		%ControlPanel.log_message("Latência alta demais: um pacote levou %d ms (máximo: %d ms). Cada cabo e cada dispositivo no caminho somam atraso: tente uma rota com menos saltos." % [max_latency, level.max_latency_ms], ControlPanelLog.Kind.ERROR)
+
+	if losses_ok and latency_ok:
+		%StatusCard.set_state("Rede estável", UIStyle.SUCCESS)
+		_on_level_completed()
+	else:
+		%StatusCard.set_state("Rede com falhas", UIStyle.DANGER)
+
+
+func _on_level_completed() -> void:
+	%ControlPanel.log_message("Objetivo cumprido!", ControlPanelLog.Kind.SUCCESS)
