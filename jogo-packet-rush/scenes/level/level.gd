@@ -24,6 +24,7 @@ var _latencies: Array[int] = []
 func _ready() -> void:
 	_style_layout()
 	%MenuButton.pressed.connect(GameState.go_to_title)
+	%GlossaryButton.pressed.connect(%GlossaryPanel.open_entry.bind(""))
 	%StartButton.pressed.connect(_on_start_pressed)
 	%NetworkArea.message.connect(%ControlPanel.log_message)
 	%NetworkArea.cables_changed.connect(_on_cables_changed)
@@ -88,6 +89,9 @@ func _style_layout() -> void:
 	%Tagline.add_theme_color_override("font_color", UIStyle.TEXT_DIM)
 	%LevelName.add_theme_font_size_override("font_size", 16)
 	UIStyle.apply_button(%MenuButton, UIStyle.ACCENT_SOFT, 14)
+	UIStyle.apply_button(%GlossaryButton, UIStyle.ACCENT_SOFT, 14)
+	%GlossaryButton.icon = load(Glossary.BOOK_ICON)
+	%GlossaryButton.add_theme_constant_override("icon_max_width", 20)
 	UIStyle.apply_button(%StartButton, UIStyle.SUCCESS, 18)
 
 
@@ -112,7 +116,7 @@ func _fill_header() -> void:
 func _fill_cards() -> void:
 	%ObjectiveCard.add_line(level.objective)
 	for concept in level.concepts:
-		%ConceptsCard.add_line("•  " + concept, UIStyle.TEXT, 13)
+		%ConceptsCard.add_rich_line("•  " + concept, UIStyle.TEXT, 13)
 	%InfoCard.add_row("Pacotes a enviar:", str(level.total_packets()))
 	%InfoCard.add_row("Latência máxima:", "%d ms" % level.max_latency_ms)
 	%InfoCard.add_row("Perdas permitidas:", str(level.allowed_losses))

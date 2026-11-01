@@ -39,6 +39,22 @@ func add_line(text: String, color: Color = UIStyle.TEXT, font_size: int = 14) ->
 	return label
 
 
+## Adiciona uma linha com BBCode. Termos marcados com [g=id]...[/g] viram
+## links para o glossário (com o ícone de livro).
+func add_rich_line(bbcode: String, color: Color = UIStyle.TEXT, font_size: int = 14) -> RichTextLabel:
+	var label := RichTextLabel.new()
+	label.bbcode_enabled = true
+	label.fit_content = true
+	label.scroll_active = false
+	label.add_theme_font_size_override("normal_font_size", font_size)
+	label.add_theme_font_size_override("bold_font_size", font_size)
+	label.add_theme_color_override("default_color", color)
+	label.text = Glossary.linkify(bbcode)
+	Glossary.connect_links(label)
+	%Content.add_child(label)
+	return label
+
+
 ## Adiciona uma linha "chave ........ valor". Devolve o Label do valor,
 ## para que ele possa ser atualizado depois.
 func add_row(key: String, value: String, value_color: Color = UIStyle.TEXT) -> Label:

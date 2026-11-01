@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://scenes/network/network_area.tscn" id="7"]
 [ext_resource type="PackedScene" path="res://scenes/ui/victory_dialog.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://scenes/ui/info_dialog.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://scenes/ui/glossary_panel.tscn" id="10"]
 
 [node name="Level" type="Control"]
 layout_mode = 3
@@ -62,6 +63,11 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Aprenda Redes. Conecte o mundo."
+
+[node name="GlossaryButton" type="Button" parent="Margin/Main/Header/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Glossário"
 
 [node name="MenuButton" type="Button" parent="Margin/Main/Header/Row"]
 unique_name_in_owner = true
@@ -160,5 +166,9 @@ unique_name_in_owner = true
 layout_mode = 1
 
 [node name="VictoryDialog" parent="." instance=ExtResource("8")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="GlossaryPanel" parent="." instance=ExtResource("10")]
 unique_name_in_owner = true
 layout_mode = 1

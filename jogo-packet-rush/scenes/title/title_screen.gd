@@ -1,5 +1,5 @@
 extends Control
-## Tela de título: só dois botões, Jogar e Sair.
+## Tela de título: Jogar, Glossário e Sair.
 ## Os nós são definidos no .tscn; aqui só aplicamos estilo e ligamos os sinais.
 
 
@@ -10,9 +10,13 @@ func _ready() -> void:
 	%Subtitle.add_theme_color_override("font_color", UIStyle.TEXT_DIM)
 
 	UIStyle.apply_button(%PlayButton, UIStyle.SUCCESS, 20)
+	UIStyle.apply_button(%GlossaryButton, UIStyle.ACCENT_SOFT, 20)
+	%GlossaryButton.icon = load(Glossary.BOOK_ICON)
+	%GlossaryButton.add_theme_constant_override("icon_max_width", 24)
 	UIStyle.apply_button(%QuitButton, UIStyle.ACCENT_SOFT, 20)
 
 	%PlayButton.pressed.connect(_on_play_pressed)
+	%GlossaryButton.pressed.connect(%GlossaryPanel.open_entry.bind(""))
 	%QuitButton.pressed.connect(_on_quit_pressed)
 	%PlayButton.grab_focus()
 

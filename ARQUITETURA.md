@@ -102,6 +102,20 @@ de mudar sem mexer na interface.
 - Escurecido = sem estoque nesta fase. Sombra + "Em breve" = ainda não apresentado
   (nenhuma fase até a atual o listou em `"introduz"`).
 
+## Glossário
+
+- Termos em `levels/glossario.json` (`id`, `termo`, `categoria`, `texto`), lidos por
+  `scripts/glossary.gd` (classe `Glossary`) e exibidos pelo `GlossaryPanel`
+  (botão "Glossário" na capa e no topo da fase).
+- Em **qualquer texto** do jogo (JSON das fases, `textos.json`, o próprio
+  glossário), marque um termo com `[g=endereco_ip]endereço IP[/g]`. Ele vira um
+  link com ícone de livro que abre o glossário naquele termo.
+- Para um `RichTextLabel` novo aceitar esses links: `label.text =
+  Glossary.linkify(texto)` e `Glossary.connect_links(label)`. Nos cards, use
+  `Card.add_rich_line()`, que já faz isso.
+- O painel se registra no grupo `glossary_panel`, então o link funciona em qualquer
+  cena que tenha um `GlossaryPanel`.
+
 ## Adicionando uma fase
 
 1. Crie `jogo-packet-rush/levels/fase_N.json` (copie uma existente como modelo; o

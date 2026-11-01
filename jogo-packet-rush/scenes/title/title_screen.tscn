@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/title/title_screen.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/glossary_panel.tscn" id="2"]
 
 [node name="TitleScreen" type="Control"]
 layout_mode = 3
@@ -55,9 +56,20 @@ layout_mode = 2
 size_flags_horizontal = 4
 text = "Jogar"
 
+[node name="GlossaryButton" type="Button" parent="Center/Menu"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 52)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Glossário"
+
 [node name="QuitButton" type="Button" parent="Center/Menu"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(260, 52)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Sair"
+
+[node name="GlossaryPanel" parent="." instance=ExtResource("2")]
+unique_name_in_owner = true
+layout_mode = 1

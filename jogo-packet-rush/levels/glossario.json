@@ -1,0 +1,119 @@
+{
+	"categorias": ["Fundamentos", "Endereçamento", "Dispositivos", "Desempenho"],
+	"termos": [
+		{
+			"id": "rede",
+			"termo": "Rede de computadores",
+			"categoria": "Fundamentos",
+			"texto": "Uma rede de computadores é um conjunto de dispositivos ligados entre si para [b]trocar dados[/b] e [b]compartilhar recursos[/b], como arquivos, impressoras e acesso à internet.\n\nAs redes podem ser pequenas, como uma [g=rede_local]rede local[/g] de uma casa, ou gigantes. A própria internet é uma \"rede de redes\": milhões de redes ligadas por [g=roteador]roteadores[/g]."
+		},
+		{
+			"id": "pacote",
+			"termo": "Pacote",
+			"categoria": "Fundamentos",
+			"texto": "Os dados não viajam pela rede de uma vez só: eles são divididos em pedaços menores chamados [b]pacotes[/b].\n\nCada pacote tem duas partes:\n• [b]Cabeçalho[/b]: informações de controle, como a [g=origem_destino]origem e o destino[/g].\n• [b]Dados[/b] (carga útil): o pedaço da mensagem, do arquivo ou do vídeo.\n\nNo destino, os pacotes são remontados na ordem certa. Se algum não chega, temos uma [g=perda_pacotes]perda de pacote[/g]."
+		},
+		{
+			"id": "origem_destino",
+			"termo": "Origem e destino",
+			"categoria": "Fundamentos",
+			"texto": "Todo [g=pacote]pacote[/g] carrega no cabeçalho o [g=endereco_ip]endereço IP[/g] de quem enviou ([b]origem[/b]) e de quem deve receber ([b]destino[/b]).\n\nÉ como um envelope de carta, com remetente e destinatário. Os equipamentos da rede olham o destino para decidir por onde mandar o pacote, e a origem serve para a resposta saber voltar."
+		},
+		{
+			"id": "cabo_rede",
+			"termo": "Cabo de rede",
+			"categoria": "Fundamentos",
+			"texto": "É a ligação física entre dois dispositivos. O mais comum é o cabo de [b]par trançado[/b] com conector [b]RJ-45[/b], que funciona bem até cerca de 100 metros.\n\nPara distâncias maiores usa-se [b]fibra óptica[/b], que transmite luz em vez de eletricidade. E o Wi-Fi faz o mesmo papel do cabo, só que por ondas de rádio.\n\nCada cabo ocupa uma [g=porta_rede]porta de rede[/g] em cada ponta e soma um pouco de [g=latencia]latência[/g]."
+		},
+		{
+			"id": "porta_rede",
+			"termo": "Porta de rede",
+			"categoria": "Fundamentos",
+			"texto": "É o encaixe físico onde o [g=cabo_rede]cabo de rede[/g] é ligado. Um [g=computador]computador[/g] normalmente tem [b]uma[/b] porta; um [g=switch]switch[/g] tem várias (8, 16, 24, 48...).\n\nPor isso, para ligar muitos computadores entre si, é preciso um switch no meio.\n\nCuidado para não confundir: também existem as \"portas\" lógicas dos programas (ex.: porta 80 para sites). Elas são números, não encaixes, e são outro assunto."
+		},
+		{
+			"id": "rede_local",
+			"termo": "Rede local (LAN)",
+			"categoria": "Fundamentos",
+			"texto": "LAN (Local Area Network) é uma rede que cobre uma área pequena: uma casa, uma sala de aula, um escritório.\n\nNormalmente os dispositivos de uma LAN estão na mesma [g=sub_rede]sub-rede[/g] (ex.: todos com IP 192.168.1.x) e são ligados por [g=switch]switches[/g].\n\nQuando redes distantes são ligadas (entre cidades, por exemplo), temos uma [b]WAN[/b] (Wide Area Network). A ligação entre a LAN e outras redes é feita por um [g=roteador]roteador[/g]."
+		},
+		{
+			"id": "endereco_ip",
+			"termo": "Endereço IP",
+			"categoria": "Endereçamento",
+			"texto": "É o \"endereço\" de um dispositivo na rede. No IPv4, ele tem [b]4 números de 0 a 255[/b] separados por pontos, como [b]192.168.1.10[/b] (ao todo, 32 bits).\n\nO IP tem duas partes:\n• [b]Rede[/b]: diz em qual [g=sub_rede]sub-rede[/g] o dispositivo está (ex.: 192.168.1).\n• [b]Host[/b]: identifica o dispositivo dentro dessa rede (ex.: .10).\n\nQuem diz onde termina uma parte e começa a outra é a [g=mascara]máscara de sub-rede[/g]. Endereços que começam com 192.168 são [b]privados[/b], usados dentro de casas e empresas.\n\nO IP pode ser configurado à mão (fixo) ou recebido automaticamente por [g=dhcp]DHCP[/g]."
+		},
+		{
+			"id": "sub_rede",
+			"termo": "Sub-rede",
+			"categoria": "Endereçamento",
+			"texto": "Uma sub-rede é um grupo de endereços IP que pertencem à [b]mesma rede[/b]. Dispositivos na mesma sub-rede conversam diretamente, através de [g=switch]switches[/g].\n\nPara falar com outra sub-rede, o pacote precisa passar por um [g=roteador]roteador[/g].\n\nNo jogo usamos sub-redes [b]/24[/b]: os três primeiros números do IP indicam a rede. Assim, 192.168.1.10 e 192.168.1.20 estão na mesma sub-rede (192.168.1.0/24), mas 192.168.2.50 está em outra.\n\nNa rede 192.168.1.0/24, os hosts vão de .1 a .254: o .0 identifica a própria rede e o .255 é o endereço de [b]broadcast[/b] (enviar para todos)."
+		},
+		{
+			"id": "mascara",
+			"termo": "Máscara de sub-rede",
+			"categoria": "Endereçamento",
+			"texto": "A máscara diz quais partes do [g=endereco_ip]endereço IP[/g] são da [b]rede[/b] e quais são do [b]host[/b].\n\nA máscara mais comum é [b]255.255.255.0[/b], também escrita como [b]/24[/b] (24 bits de rede): onde há 255 é parte da rede, onde há 0 é parte do host.\n\nO computador usa a máscara para decidir: se o destino está na mesma [g=sub_rede]sub-rede[/g], envia direto; se não está, envia para o [g=gateway]gateway[/g]."
+		},
+		{
+			"id": "gateway",
+			"termo": "Gateway padrão",
+			"categoria": "Endereçamento",
+			"texto": "É o endereço do [g=roteador]roteador[/g] para onde um computador manda os pacotes cujo destino está [b]fora da sua sub-rede[/b]. É a \"porta de saída\" da rede local.\n\nEm redes domésticas, o gateway costuma ser o primeiro endereço da rede, como 192.168.1.1. Sem um gateway configurado, o computador só consegue falar com quem está na mesma [g=sub_rede]sub-rede[/g]."
+		},
+		{
+			"id": "dhcp",
+			"termo": "DHCP",
+			"categoria": "Endereçamento",
+			"texto": "DHCP (Dynamic Host Configuration Protocol) é o serviço que [b]distribui configurações de rede automaticamente[/b]. Quando um dispositivo se conecta, ele pede e recebe:\n• um [g=endereco_ip]endereço IP[/g] livre;\n• a [g=mascara]máscara de sub-rede[/g];\n• o [g=gateway]gateway padrão[/g];\n• o servidor de nomes (DNS).\n\nEm casa, quem faz isso normalmente é o próprio [g=roteador]roteador[/g]. No jogo, para simplificar, cada dispositivo já vem com um IP fixo."
+		},
+		{
+			"id": "endereco_mac",
+			"termo": "Endereço MAC",
+			"categoria": "Endereçamento",
+			"texto": "É o endereço [b]físico[/b] da placa de rede, gravado de fábrica. Tem 6 pares de números hexadecimais, como 00:1A:2B:3C:4D:5E.\n\nEnquanto o [g=endereco_ip]IP[/g] diz [i]onde[/i] o dispositivo está na rede (e pode mudar), o MAC identifica [i]qual[/i] placa é.\n\nO [g=switch]switch[/g] usa os endereços MAC: ele aprende qual MAC está ligado em cada porta (a [b]tabela MAC[/b]) e encaminha cada quadro só pela porta certa."
+		},
+		{
+			"id": "computador",
+			"termo": "Computador (host)",
+			"categoria": "Dispositivos",
+			"texto": "Em redes, computadores, celulares e impressoras são chamados de [b]hosts[/b]: são as \"pontas\" da comunicação, que [b]enviam e recebem[/b] [g=pacote]pacotes[/g].\n\nUm host comum tem uma [g=porta_rede]porta de rede[/g] e [b]não repassa[/b] pacotes destinados a outros dispositivos; essa é a função de [g=switch]switches[/g] e [g=roteador]roteadores[/g]."
+		},
+		{
+			"id": "servidor",
+			"termo": "Servidor",
+			"categoria": "Dispositivos",
+			"texto": "Servidor é um computador (ou programa) que [b]oferece serviços[/b] para outros, os [b]clientes[/b]: páginas web, arquivos, e-mail, jogos online.\n\nEsse modelo se chama [b]cliente-servidor[/b]: o cliente faz um pedido e o servidor responde. Por isso o servidor costuma ser o [g=origem_destino]destino[/g] de muitos pacotes."
+		},
+		{
+			"id": "switch",
+			"termo": "Switch",
+			"categoria": "Dispositivos",
+			"texto": "O switch liga vários dispositivos de uma mesma [g=rede_local]rede local[/g]. Ele tem muitas [g=porta_rede]portas[/g] e encaminha cada quadro [b]só para a porta do destino[/b], usando o [g=endereco_mac]endereço MAC[/g].\n\nO switch trabalha [b]dentro da mesma [g=sub_rede]sub-rede[/g][/b]: ele não leva pacotes de uma rede para outra. Para isso existe o [g=roteador]roteador[/g].\n\nNo modelo de camadas, o switch atua na [b]camada 2 (enlace)[/b]. Cada switch no caminho soma um pouco de [g=latencia]latência[/g]."
+		},
+		{
+			"id": "roteador",
+			"termo": "Roteador",
+			"categoria": "Dispositivos",
+			"texto": "O roteador liga [b]redes diferentes[/b] e escolhe o caminho (a [b]rota[/b]) que cada pacote deve seguir, usando uma [b]tabela de rotas[/b].\n\nEle olha o [g=endereco_ip]endereço IP[/g] de destino: se o pacote é para outra [g=sub_rede]sub-rede[/g], é o roteador que faz a ponte. Para os computadores da rede local, ele é o [g=gateway]gateway[/g].\n\nNo modelo de camadas, atua na [b]camada 3 (rede)[/b]. O roteador de casa também costuma fazer [g=dhcp]DHCP[/g] e Wi-Fi."
+		},
+		{
+			"id": "latencia",
+			"termo": "Latência",
+			"categoria": "Desempenho",
+			"texto": "Latência é o [b]tempo que um pacote leva[/b] para ir da origem ao destino, medido em milissegundos (ms).\n\nCada [g=cabo_rede]cabo[/g] e cada equipamento no caminho somam atraso, por isso rotas com menos [g=salto]saltos[/g] costumam ser mais rápidas.\n\nVocê pode medir a latência real com o comando [b]ping[/b]. Em jogos online, latência alta é o famoso \"lag\"."
+		},
+		{
+			"id": "salto",
+			"termo": "Salto (hop)",
+			"categoria": "Desempenho",
+			"texto": "Cada vez que um pacote passa por um equipamento intermediário ([g=switch]switch[/g] ou [g=roteador]roteador[/g]) a caminho do destino, dizemos que ele deu um [b]salto[/b].\n\nMais saltos significam mais [g=latencia]latência[/g] e mais pontos onde algo pode dar errado. O comando [b]traceroute[/b] (tracert no Windows) mostra cada salto até um destino."
+		},
+		{
+			"id": "perda_pacotes",
+			"termo": "Perda de pacotes",
+			"categoria": "Desempenho",
+			"texto": "Acontece quando um [g=pacote]pacote[/g] [b]não chega ao destino[/b]. As causas mais comuns são: não existir caminho até o destino, cabo com defeito, equipamento sobrecarregado (congestionamento) ou interferência no Wi-Fi.\n\nAlguns protocolos, como o [b]TCP[/b], percebem a perda e reenviam o pacote. Outros, como o [b]UDP[/b] (usado em chamadas de vídeo e jogos), seguem em frente sem ele."
+		}
+	]
+}

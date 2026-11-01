@@ -2,13 +2,13 @@
 	"nome": "Fase 1 - Cabo Direto",
 	"objetivo": "Coloque o PC 1 e o PC 2 na rede, ligue-os com um cabo e envie 3 pacotes do PC 1 para o PC 2.",
 	"conceitos": [
-		"Cabo de rede (ligação física)",
-		"Endereço IP",
-		"Origem e destino dos pacotes"
+		"[g=cabo_rede]Cabo de rede[/g] (ligação física)",
+		"[g=endereco_ip]Endereço IP[/g]",
+		"[g=origem_destino]Origem e destino[/g] dos [g=pacote]pacotes[/g]"
 	],
 	"conceito": {
 		"titulo": "O que é uma rede?",
-		"texto": "Uma rede de computadores é um conjunto de dispositivos ligados entre si para trocar informações.\n\nTudo o que viaja pela rede é dividido em pequenos pedaços chamados [b]pacotes[/b]. Cada pacote sabe de onde veio ([b]origem[/b]) e para onde vai ([b]destino[/b]).\n\nA forma mais simples de rede é ligar dois computadores diretamente com um [b]cabo de rede[/b]."
+		"texto": "Uma [g=rede]rede de computadores[/g] é um conjunto de dispositivos ligados entre si para trocar informações.\n\nTudo o que viaja pela rede é dividido em pequenos pedaços chamados [g=pacote]pacotes[/g]. Cada pacote sabe de onde veio e para onde vai: sua [g=origem_destino]origem e destino[/g].\n\nA forma mais simples de rede é ligar dois computadores diretamente com um [g=cabo_rede]cabo de rede[/g]."
 	},
 	"introduz": ["computador"],
 	"dica": "Arraste os computadores para o grid. Depois clique em um e em outro para ligar o cabo. Clique direito remove.",

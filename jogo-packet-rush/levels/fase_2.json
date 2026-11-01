@@ -2,13 +2,13 @@
 	"nome": "Fase 2 - Switch",
 	"objetivo": "Coloque os três computadores, o switch e o servidor na rede, conecte todos através do switch e envie 5 pacotes para o servidor.",
 	"conceitos": [
-		"Switch (comunicação na mesma rede)",
-		"Endereço IP",
-		"Origem e destino dos pacotes"
+		"[g=switch]Switch[/g] (comunicação na mesma rede)",
+		"[g=sub_rede]Sub-rede[/g] e [g=mascara]máscara[/g]",
+		"[g=rede_local]Rede local (LAN)[/g]"
 	],
 	"conceito": {
 		"titulo": "Rede local (LAN)",
-		"texto": "Quando vários dispositivos de um mesmo lugar (uma casa, uma sala, um escritório) estão ligados, eles formam uma [b]rede local[/b], ou LAN.\n\nNuma rede local, todos os dispositivos costumam ter endereços IP que começam igual: aqui, todos são [b]192.168.1.x[/b]. Isso indica que estão na [b]mesma rede[/b].\n\nMas um computador só tem uma porta de rede... como ligar vários ao mesmo tempo?"
+		"texto": "Quando vários dispositivos de um mesmo lugar (uma casa, uma sala, um escritório) estão ligados, eles formam uma [g=rede_local]rede local[/g], ou LAN.\n\nNuma rede local, todos os dispositivos costumam ter [g=endereco_ip]endereços IP[/g] que começam igual: aqui, todos são [b]192.168.1.x[/b]. Isso indica que estão na mesma [g=sub_rede]sub-rede[/g].\n\nMas um computador só tem uma [g=porta_rede]porta de rede[/g]... como ligar vários ao mesmo tempo?"
 	},
 	"introduz": ["switch", "servidor"],
 	"dica": "Cada computador tem só 1 porta de rede: ligue todos ao switch, e o switch ao servidor.",

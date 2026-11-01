@@ -22,6 +22,7 @@ func _ready() -> void:
 	%Body.add_theme_color_override("default_color", UIStyle.TEXT)
 	UIStyle.apply_button(%ContinueButton, UIStyle.SUCCESS, 16)
 	%ContinueButton.pressed.connect(_on_continue)
+	Glossary.connect_links(%Body)
 
 	# Ícone grande do dispositivo apresentado (escondido quando não há).
 	_icon = DeviceIcon.new()
@@ -36,7 +37,11 @@ func present(tag: String, title: String, body: String, device_type := "", button
 	%Tag.text = tag
 	%Tag.visible = tag != ""
 	%Title.text = title
-	%Body.text = body
+	%Body.text = Glossary.linkify(body)
+	# Se o texto cita termos do glossário, avisa que dá para clicar neles.
+	if "[g=" in body:
+		%Body.append_text("\n\n[font_size=13][color=#%s][img=14]%s[/img] Clique nos termos marcados com o livro para saber mais no Glossário.[/color][/font_size]" % [
+			UIStyle.TEXT_DIM.to_html(false), Glossary.BOOK_ICON])
 	%IconHolder.visible = device_type != ""
 	if device_type != "":
 		_icon.shape = Device.type_from_name(device_type)
