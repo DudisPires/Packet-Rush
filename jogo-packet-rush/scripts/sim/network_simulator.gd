@@ -64,14 +64,34 @@ static func find_route(graph: NetworkGraph, src: String, dst: String, cable_late
 					+ "vários equipamentos.") % [dst_name, graph.get_device_name(id)]
 				return result
 
-	# c) Não há ligação física nenhuma.
-	result.path.assign([src])
+	# c) Não há ligação física até o destino.
 	if graph.neighbors(src).is_empty():
+		result.path.assign([src])
 		result.reason = "%s não tem nenhum cabo ligado, então o pacote não tem por onde sair." % src_name
-	elif graph.neighbors(dst).is_empty():
-		result.reason = "%s não tem nenhum cabo ligado, então nenhum pacote consegue chegar até ele." % dst_name
+		return result
+
+	# O pacote sai mesmo assim: vai até o primeiro switch/roteador ligado à
+	# origem e é perdido lá, porque dali não há caminho até o destino.
+	var first_hop := ""
+	for next in graph.neighbors(src):
+		if graph.is_forwarder(next):
+			first_hop = next
+			break
+	if first_hop == "":
+		result.path.assign([src])
 	else:
-		result.reason = "Não existe ligação física (cabos) entre %s e %s. Verifique as conexões." % [src_name, dst_name]
+		result.path.assign([src, first_hop])
+
+	var where := ""
+	if first_hop != "":
+		where = "O pacote saiu de %s e chegou ao %s, mas foi perdido: " % [src_name, graph.get_device_name(first_hop)]
+	if graph.neighbors(dst).is_empty():
+		result.reason = where + "%s não tem nenhum cabo ligado, então não há como entregar o pacote a ele." % dst_name
+	else:
+		var detail := "não existe ligação física (cabos) até %s. Verifique as conexões." % dst_name
+		if where == "":
+			detail = detail[0].to_upper() + detail.substr(1)
+		result.reason = where + detail
 	return result
 
 
