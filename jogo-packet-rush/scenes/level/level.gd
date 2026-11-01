@@ -4,6 +4,8 @@ extends Control
 
 ## Dados da fase carregada do JSON.
 var level: LevelData
+## Label do card de informações que mostra quantos cabos estão em uso.
+var _cables_value: Label
 
 
 func _ready() -> void:
@@ -11,6 +13,7 @@ func _ready() -> void:
 	%MenuButton.pressed.connect(GameState.go_to_title)
 	%StartButton.pressed.connect(_on_start_pressed)
 	%NetworkArea.message.connect(%ControlPanel.log_message)
+	%NetworkArea.cables_changed.connect(_on_cables_changed)
 
 	level = LevelLoader.load_level(GameState.get_current_level_path())
 	if level == null:
@@ -68,7 +71,12 @@ func _fill_cards() -> void:
 	%InfoCard.add_row("Pacotes a enviar:", str(level.total_packets()))
 	%InfoCard.add_row("Latência máxima:", "%d ms" % level.max_latency_ms)
 	%InfoCard.add_row("Perdas permitidas:", str(level.allowed_losses))
+	_cables_value = %InfoCard.add_row("Cabos usados:", "0")
 	%StatusCard.reset(level.total_packets())
+
+
+func _on_cables_changed(count: int) -> void:
+	_cables_value.text = str(count)
 
 
 func _on_start_pressed() -> void:
