@@ -30,6 +30,17 @@ extends RefCounted
 ## "tipo" pode ser: computador, switch, roteador, servidor.
 
 const VALID_TYPES := ["computador", "switch", "roteador", "servidor"]
+## Textos gerais do jogo (boas-vindas e apresentação de cada dispositivo).
+const TEXTS_PATH := "res://levels/textos.json"
+
+
+## Lê res://levels/textos.json. Devolve {} se der erro.
+static func load_texts() -> Dictionary:
+	var data = JSON.parse_string(FileAccess.get_file_as_string(TEXTS_PATH))
+	if typeof(data) != TYPE_DICTIONARY:
+		push_error("Não foi possível ler %s" % TEXTS_PATH)
+		return {}
+	return data
 
 
 static func load_level(path: String) -> LevelData:

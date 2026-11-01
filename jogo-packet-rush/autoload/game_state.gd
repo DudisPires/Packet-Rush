@@ -14,10 +14,16 @@ const LEVEL_PATHS: Array[String] = [
 
 ## Índice (em LEVEL_PATHS) da fase que está sendo jogada.
 var current_level_index := 0
+## Mostrar a mensagem de boas-vindas ao abrir a próxima fase (só ao clicar Jogar).
+var show_welcome := false
+## true quando a fase é reiniciada: não repete as janelas de introdução.
+var replaying := false
 
 
 func start_game() -> void:
 	current_level_index = 0
+	show_welcome = true
+	replaying = false
 	get_tree().change_scene_to_file(LEVEL_SCENE)
 
 
@@ -49,12 +55,14 @@ func has_next_level() -> bool:
 func go_to_next_level() -> void:
 	if has_next_level():
 		current_level_index += 1
+		replaying = false
 		get_tree().change_scene_to_file(LEVEL_SCENE)
 	else:
 		go_to_title()
 
 
 func restart_level() -> void:
+	replaying = true
 	get_tree().reload_current_scene()
 
 

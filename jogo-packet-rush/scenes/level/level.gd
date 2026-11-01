@@ -38,12 +38,39 @@ func _ready() -> void:
 
 	_fill_header()
 	_fill_cards()
+	# Os dispositivos apresentados nesta fase começam bloqueados e são
+	# liberados depois da janela de apresentação (_run_intro).
 	var introduced := GameState.introduced_before(GameState.current_level_index)
-	introduced.append_array(level.introduces)
+	if GameState.replaying:
+		introduced.append_array(level.introduces)
 	%DevicePalette.set_introduced(introduced)
 	%NetworkArea.load_level(level)
+	_run_intro()
 
+
+## Janelas antes de jogar: boas-vindas (só na 1ª vez), conceito da fase e
+## apresentação de cada dispositivo novo. Ao reiniciar a fase, pula tudo.
+func _run_intro() -> void:
+	%NetworkArea.editing_enabled = false
+	%StartButton.disabled = true
 	%ControlPanel.log_message("%s iniciada." % level.name)
+
+	if not GameState.replaying:
+		var texts := LevelLoader.load_texts()
+		if GameState.show_welcome and texts.has("boas_vindas"):
+			GameState.show_welcome = false
+			await %InfoDialog.present("", texts.boas_vindas.titulo, texts.boas_vindas.texto, "", "Começar")
+		if level.concept_title != "":
+			await %InfoDialog.present("CONCEITO DA FASE", level.concept_title, level.concept_text)
+		for type in level.introduces:
+			var info: Dictionary = texts.get("dispositivos", {}).get(type, {})
+			if not info.is_empty():
+				await %InfoDialog.present("NOVO DISPOSITIVO", info.titulo, info.texto, type, "Desbloquear")
+			await %DevicePalette.unlock(type)
+			%ControlPanel.log_message("%s desbloqueado no painel Dispositivos." % info.get("titulo", type), ControlPanelLog.Kind.SUCCESS)
+
+	%NetworkArea.editing_enabled = true
+	%StartButton.disabled = false
 	%ControlPanel.log_message("Arraste os dispositivos do painel para a rede e ligue-os com cabos.")
 	if level.hint != "":
 		%ControlPanel.log_message("Dica: " + level.hint, ControlPanelLog.Kind.WARNING)
