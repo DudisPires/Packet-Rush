@@ -29,8 +29,6 @@ func _style() -> void:
 	%Title.add_theme_constant_override("shadow_offset_x", 0)
 	%Title.add_theme_constant_override("shadow_offset_y", 0)
 	%Title.add_theme_constant_override("shadow_outline_size", 14)
-	%Subtitle.add_theme_font_size_override("font_size", 20)
-	%Subtitle.add_theme_color_override("font_color", UIStyle.TEXT_DIM)
 	%Footer.add_theme_font_size_override("font_size", 13)
 	%Footer.add_theme_color_override("font_color", Color(UIStyle.TEXT_DIM, 0.7))
 
