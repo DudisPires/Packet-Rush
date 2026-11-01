@@ -41,7 +41,7 @@ horizontal_alignment = 1
 [node name="Subtitle" type="Label" parent="Center/Menu"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Aprenda Redes. Conecte o mundo."
+text = "Aprenda Redes."
 horizontal_alignment = 1
 
 [node name="Spacer" type="Control" parent="Center/Menu"]
