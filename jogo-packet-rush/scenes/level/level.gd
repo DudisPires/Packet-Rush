@@ -27,6 +27,8 @@ func _ready() -> void:
 	%StartButton.pressed.connect(_on_start_pressed)
 	%NetworkArea.message.connect(%ControlPanel.log_message)
 	%NetworkArea.cables_changed.connect(_on_cables_changed)
+	%NetworkArea.devices_changed.connect(_update_palette)
+	%DevicePalette.message.connect(%ControlPanel.log_message)
 
 	level = LevelLoader.load_level(GameState.get_current_level_path())
 	if level == null:
@@ -36,10 +38,13 @@ func _ready() -> void:
 
 	_fill_header()
 	_fill_cards()
-	%NetworkArea.load_devices(level)
+	var introduced := GameState.introduced_before(GameState.current_level_index)
+	introduced.append_array(level.introduces)
+	%DevicePalette.set_introduced(introduced)
+	%NetworkArea.load_level(level)
 
 	%ControlPanel.log_message("%s iniciada." % level.name)
-	%ControlPanel.log_message("Conecte os dispositivos e configure a rede.")
+	%ControlPanel.log_message("Arraste os dispositivos do painel para a rede e ligue-os com cabos.")
 	if level.hint != "":
 		%ControlPanel.log_message("Dica: " + level.hint, ControlPanelLog.Kind.WARNING)
 	%ControlPanel.log_message("Clique em \"Iniciar Transmissão\" para testar a conexão.")
@@ -88,6 +93,14 @@ func _fill_cards() -> void:
 	%StatusCard.reset(level.total_packets())
 
 
+## Atualiza as quantidades do painel Dispositivos com o que ainda falta colocar.
+func _update_palette() -> void:
+	for type in NetworkArea.DEVICE_SCENES:
+		var unplaced: Array[Dictionary] = %NetworkArea.get_unplaced(type)
+		var required_left := unplaced.any(func(d): return d.required)
+		%DevicePalette.set_count(type, unplaced.size(), required_left)
+
+
 func _on_cables_changed(count: int) -> void:
 	_cables_value.text = str(count)
 
@@ -100,7 +113,25 @@ func _on_start_pressed() -> void:
 
 # --- Transmissão -------------------------------------------------------------
 
+## Confere se a rede montada pode transmitir. Explica no log o que falta.
+func _check_network_ready() -> bool:
+	var missing: Array[Dictionary] = %NetworkArea.get_missing_required()
+	if not missing.is_empty():
+		var names: Array[String] = []
+		for d in missing:
+			names.append(d.name)
+		%ControlPanel.log_message("Faltam dispositivos obrigatórios na rede: %s. Arraste-os do painel Dispositivos: sem eles não há quem envie ou receba os pacotes." % ", ".join(names), ControlPanelLog.Kind.ERROR)
+		return false
+	# Não impede a transmissão, mas avisa sobre equipamentos soltos.
+	for device in %NetworkArea.get_devices():
+		if device.cables.is_empty():
+			%ControlPanel.log_message("Atenção: %s está na rede mas sem nenhum cabo ligado; ele não participa da comunicação." % device.display_name, ControlPanelLog.Kind.WARNING)
+	return true
+
+
 func _start_transmission() -> void:
+	if not _check_network_ready():
+		return
 	_transmitting = true
 	_packets_sent = 0
 	_packets_lost = 0

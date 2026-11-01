@@ -1,22 +1,27 @@
 {
 	"nome": "Fase 2 - Switch",
-	"objetivo": "Conecte todos os computadores à rede através do switch e envie 5 pacotes para o servidor.",
+	"objetivo": "Coloque os três computadores, o switch e o servidor na rede, conecte todos através do switch e envie 5 pacotes para o servidor.",
 	"conceitos": [
 		"Switch (comunicação na mesma rede)",
 		"Endereço IP",
 		"Origem e destino dos pacotes"
 	],
-	"dica": "Um computador tem só 1 porta de rede: para falar com vários dispositivos, use o switch.",
+	"conceito": {
+		"titulo": "Rede local (LAN)",
+		"texto": "Quando vários dispositivos de um mesmo lugar (uma casa, uma sala, um escritório) estão ligados, eles formam uma [b]rede local[/b], ou LAN.\n\nNuma rede local, todos os dispositivos costumam ter endereços IP que começam igual: aqui, todos são [b]192.168.1.x[/b]. Isso indica que estão na [b]mesma rede[/b].\n\nMas um computador só tem uma porta de rede... como ligar vários ao mesmo tempo?"
+	},
+	"introduz": ["switch", "servidor"],
+	"dica": "Cada computador tem só 1 porta de rede: ligue todos ao switch, e o switch ao servidor.",
 	"latencia_maxima": 100,
 	"perdas_permitidas": 0,
 	"cabos_ideais": 4,
 	"latencia_cabo": 10,
 	"dispositivos": [
-		{ "id": "pc1", "tipo": "computador", "nome": "PC 1", "ip": "192.168.1.10", "posicao": [3, 0] },
-		{ "id": "pc2", "tipo": "computador", "nome": "PC 2", "ip": "192.168.1.20", "posicao": [0, 3] },
-		{ "id": "sw1", "tipo": "switch", "nome": "Switch", "ip": "192.168.1.2", "posicao": [5, 3] },
-		{ "id": "srv", "tipo": "servidor", "nome": "Servidor", "ip": "192.168.1.50", "posicao": [10, 3] },
-		{ "id": "pc3", "tipo": "computador", "nome": "PC 3", "ip": "192.168.1.30", "posicao": [5, 6] }
+		{ "id": "pc1", "tipo": "computador", "nome": "PC 1", "ip": "192.168.1.10" },
+		{ "id": "pc2", "tipo": "computador", "nome": "PC 2", "ip": "192.168.1.20" },
+		{ "id": "pc3", "tipo": "computador", "nome": "PC 3", "ip": "192.168.1.30" },
+		{ "id": "sw1", "tipo": "switch", "nome": "Switch", "ip": "192.168.1.2" },
+		{ "id": "srv", "tipo": "servidor", "nome": "Servidor", "ip": "192.168.1.50" }
 	],
 	"pacotes": [
 		{ "origem": "pc1", "destino": "srv", "quantidade": 2 },

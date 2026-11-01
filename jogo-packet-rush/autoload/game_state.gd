@@ -29,6 +29,19 @@ func get_level_count() -> int:
 	return LEVEL_PATHS.size()
 
 
+## Tipos de dispositivo já apresentados ao jogador ANTES da fase "level_index"
+## (soma dos "introduz" das fases anteriores).
+func introduced_before(level_index: int) -> Array[String]:
+	var types: Array[String] = []
+	for i in level_index:
+		var data := LevelLoader.load_level(LEVEL_PATHS[i])
+		if data:
+			for t in data.introduces:
+				if t not in types:
+					types.append(t)
+	return types
+
+
 func has_next_level() -> bool:
 	return current_level_index + 1 < LEVEL_PATHS.size()
 

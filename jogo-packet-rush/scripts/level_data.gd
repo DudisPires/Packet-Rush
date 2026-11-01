@@ -7,12 +7,21 @@ var name := ""
 var objective := ""
 var concepts: Array[String] = []
 var hint := ""                 # dica mostrada no log ao iniciar a fase (opcional)
+## Explicação de um conceito de redes, mostrada numa janela antes da fase.
+var concept_title := ""
+var concept_text := ""
+## Tipos de dispositivo apresentados (e desbloqueados) nesta fase. Ex.: ["switch"]
+var introduces: Array[String] = []
 var max_latency_ms := 100      # latência máxima permitida por pacote
 var allowed_losses := 0        # quantos pacotes podem se perder
 var ideal_cables := 1          # nº de cabos para ganhar 3 estrelas
 var cable_latency_ms := 10     # latência de cada cabo percorrido
 
-## Cada dispositivo: { id, type, name, ip, cell: Vector2i, ports: int (-1 = padrão do tipo) }
+## Estoque de dispositivos da fase. Cada um:
+## { id, type, name, ip, ports: int (-1 = padrão do tipo),
+##   required: bool  -> precisa estar na rede para transmitir,
+##   fixed: bool     -> já vem posicionado pela fase (não pode mover/remover),
+##   cell: Vector2i  -> posição no grid (só para os fixos) }
 var devices: Array[Dictionary] = []
 ## Cada envio: { source: id, destination: id, count: int }
 var packets: Array[Dictionary] = []

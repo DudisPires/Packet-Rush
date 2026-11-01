@@ -1,19 +1,24 @@
 {
 	"nome": "Fase 1 - Cabo Direto",
-	"objetivo": "Ligue o PC 1 ao PC 2 com um cabo de rede e envie 3 pacotes do PC 1 para o PC 2.",
+	"objetivo": "Coloque o PC 1 e o PC 2 na rede, ligue-os com um cabo e envie 3 pacotes do PC 1 para o PC 2.",
 	"conceitos": [
 		"Cabo de rede (ligação física)",
 		"Endereço IP",
 		"Origem e destino dos pacotes"
 	],
-	"dica": "Clique em um dispositivo e depois em outro para ligar um cabo. Clique direito no cabo para removê-lo.",
+	"conceito": {
+		"titulo": "O que é uma rede?",
+		"texto": "Uma rede de computadores é um conjunto de dispositivos ligados entre si para trocar informações.\n\nTudo o que viaja pela rede é dividido em pequenos pedaços chamados [b]pacotes[/b]. Cada pacote sabe de onde veio ([b]origem[/b]) e para onde vai ([b]destino[/b]).\n\nA forma mais simples de rede é ligar dois computadores diretamente com um [b]cabo de rede[/b]."
+	},
+	"introduz": ["computador"],
+	"dica": "Arraste os computadores para o grid. Depois clique em um e em outro para ligar o cabo. Clique direito remove.",
 	"latencia_maxima": 50,
 	"perdas_permitidas": 0,
 	"cabos_ideais": 1,
 	"latencia_cabo": 10,
 	"dispositivos": [
-		{ "id": "pc1", "tipo": "computador", "nome": "PC 1", "ip": "192.168.1.10", "posicao": [0, 0] },
-		{ "id": "pc2", "tipo": "computador", "nome": "PC 2", "ip": "192.168.1.20", "posicao": [8, 0] }
+		{ "id": "pc1", "tipo": "computador", "nome": "PC 1", "ip": "192.168.1.10" },
+		{ "id": "pc2", "tipo": "computador", "nome": "PC 2", "ip": "192.168.1.20" }
 	],
 	"pacotes": [
 		{ "origem": "pc1", "destino": "pc2", "quantidade": 3 }
