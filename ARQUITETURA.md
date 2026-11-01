@@ -42,12 +42,18 @@ jogo-packet-rush/
 
 1. `title_screen` → `GameState.start_game()` → abre `level.tscn`.
 2. `level.gd` pede ao `LevelLoader` o JSON de `GameState.get_current_level_path()`,
-   preenche os cards e manda a `NetworkArea` instanciar os dispositivos.
-3. O jogador liga os dispositivos com cabos na `NetworkArea`.
-4. "Iniciar Transmissão": `level.gd` monta um `NetworkGraph` a partir dos cabos e
+   preenche os cards e o painel Dispositivos (estoque da fase).
+3. Introdução (`level.gd::_run_intro`, janelas do `InfoDialog`): boas-vindas (só ao
+   clicar Jogar), conceito da fase e apresentação de cada dispositivo em
+   `"introduz"`, que só então é desbloqueado no painel. "Repetir fase" pula isso.
+4. O jogador arrasta dispositivos do painel para a `NetworkArea` (drag and drop do
+   Godot: `PaletteEntry._get_drag_data` → `NetworkArea._drop_data`), move,
+   devolve (clique direito) e liga com cabos.
+5. "Iniciar Transmissão": `level.gd` confere se todos os obrigatórios estão na
+   rede, monta um `NetworkGraph` a partir dos cabos e
    chama o `NetworkSimulator`, que devolve rota, latência e (se falhar) o motivo.
-5. `level.gd` anima os pacotes pela rota, atualiza o Status da Rede e o log.
-6. Se o objetivo foi cumprido, abre o diálogo de vitória com 1–3 estrelas.
+6. `level.gd` anima os pacotes pela rota, atualiza o Status da Rede e o log.
+7. Se o objetivo foi cumprido, abre o diálogo de vitória com 1–3 estrelas.
 
 **Separação importante:** tudo em `scripts/sim/` é lógica pura (`RefCounted`),
 sem depender de nós da árvore. Isso deixa as regras de rede fáceis de testar e
@@ -63,7 +69,8 @@ de mudar sem mexer na interface.
 - Latência de um pacote = nº de cabos × `latencia_cabo` + `latency_ms` de cada
   switch/roteador no caminho (valores padrão nas cenas `switch.tscn`/`router.tscn`).
 - Quando falha, o simulador descobre o motivo (sem cabo, host no meio do caminho,
-  redes diferentes sem roteador) e devolve um texto didático para o log.
+  redes diferentes sem roteador) e devolve um texto didático para o log. O
+  pacote anda até onde consegue (ex.: até o switch) e é descartado ali.
 - Simplificações conscientes: roteador não tem interfaces/IPs por rede nem tabela
   de rotas; não há congestionamento nem perda aleatória (ainda).
 
@@ -88,9 +95,22 @@ de mudar sem mexer na interface.
 - Mensagens para o jogador passam pelo log (`ControlPanelLog.log_message`) e devem
   ser **didáticas**: dizer o que aconteceu e por quê, em termos de redes.
 
+## Painel Dispositivos
+
+- Cada tipo mostra quantos ainda podem ser colocados (`x3`) e a marca
+  **Obrigatório** quando algum restante é obrigatório.
+- Escurecido = sem estoque nesta fase. Sombra + "Em breve" = ainda não apresentado
+  (nenhuma fase até a atual o listou em `"introduz"`).
+
 ## Adicionando uma fase
 
-1. Crie `jogo-packet-rush/levels/fase_N.json` (copie uma existente como modelo).
+1. Crie `jogo-packet-rush/levels/fase_N.json` (copie uma existente como modelo; o
+   formato completo está comentado no topo de `scripts/level_loader.gd`).
+   - `dispositivos` é o estoque; IPs/nomes são atribuídos na ordem da lista.
+   - `posicao` opcional deixa um dispositivo fixo no cenário.
+   - `obrigatorio` opcional (padrão: obrigatório se for origem/destino de pacote).
+   - `introduz` lista tipos novos; o texto de apresentação vem de
+     `levels/textos.json`.
 2. Adicione o caminho em `LEVEL_PATHS` em `autoload/game_state.gd`.
 3. Ao exportar o jogo, inclua `*.json` em *Export → Resources → Filters to export
    non-resource files*, senão as fases não vão junto.
