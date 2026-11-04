@@ -1,17 +1,10 @@
 class_name NetworkGraph
 extends RefCounted
-## Grafo da rede montado a partir dos dispositivos e cabos da fase.
-## Vértices = dispositivos (pelo id); arestas = cabos (não direcionadas).
-## É só dados: não guarda referências para nós da cena, então pode ser
-## usado/testado sem a interface.
 
-## id -> { name, ip, type (Device.Type), latency_ms }
 var nodes := {}
-## id -> Array de ids vizinhos (lista de adjacência)
 var adjacency := {}
 
 
-## Monta o grafo a partir do que está na NetworkArea.
 static func build(devices: Array[Device], cables: Array[Cable]) -> NetworkGraph:
 	var graph := NetworkGraph.new()
 	for d in devices:
@@ -55,6 +48,5 @@ func is_switch(id: String) -> bool:
 	return nodes[id].type == Device.Type.SWITCH
 
 
-## Só switches e roteadores repassam pacotes de outros dispositivos.
 func is_forwarder(id: String) -> bool:
 	return is_router(id) or is_switch(id)

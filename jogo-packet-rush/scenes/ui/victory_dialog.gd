@@ -1,8 +1,5 @@
 class_name VictoryDialog
 extends Control
-## Janela de vitória: mostra as estrelas, um resumo da transmissão e os
-## botões "Repetir fase" e "Próxima fase" (ou "Voltar ao menu" na última fase).
-## Fica escondida na cena da fase até show_result() ser chamado.
 
 
 func _ready() -> void:
