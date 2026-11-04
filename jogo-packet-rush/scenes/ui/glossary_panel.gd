@@ -6,6 +6,8 @@ extends Control
 ## Abre pelo botão "Glossário" ou clicando num termo com o ícone de livro em
 ## qualquer texto do jogo (veja Glossary.linkify). Termos dentro da explicação
 ## também são clicáveis e navegam pelo próprio glossário.
+##
+## Enquanto Glossary.ENABLED for false, mostra só o aviso "em breve" (%ComingSoon).
 
 ## id do termo -> Button da lista
 var _buttons := {}
@@ -31,6 +33,18 @@ func _ready() -> void:
 	%EntryText.add_theme_color_override("default_color", UIStyle.TEXT)
 	Glossary.connect_links(%EntryText)
 	_build_list()
+
+	# Aviso de "em breve".
+	var soon_style := UIStyle.panel_style(UIStyle.PANEL_BG, UIStyle.ACCENT)
+	soon_style.set_content_margin_all(24)
+	%ComingSoon.add_theme_stylebox_override("panel", soon_style)
+	%SoonIcon.texture = load(Glossary.BOOK_ICON)
+	%SoonTitle.add_theme_font_size_override("font_size", 22)
+	%SoonTitle.add_theme_color_override("font_color", UIStyle.ACCENT)
+	%SoonText.add_theme_font_size_override("font_size", 15)
+	%SoonText.add_theme_color_override("font_color", UIStyle.TEXT)
+	UIStyle.apply_button(%SoonButton, UIStyle.ACCENT_SOFT, 15)
+	%SoonButton.pressed.connect(close)
 
 
 func _build_list() -> void:
@@ -79,6 +93,12 @@ func _style_list_button(button: Button) -> void:
 
 ## Abre o glossário. Sem id, mostra o último termo visto (ou o primeiro).
 func open_entry(id := "") -> void:
+	%Panel.visible = Glossary.ENABLED
+	%ComingSoon.visible = not Glossary.ENABLED
+	if not Glossary.ENABLED:
+		show()
+		%SoonButton.grab_focus()
+		return
 	if id == "":
 		id = _current_id if _current_id != "" else str(Glossary.entries()[0].id)
 	show_entry(id)

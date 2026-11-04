@@ -9,8 +9,7 @@ func _ready() -> void:
 
 	UIStyle.apply_button(%PlayButton, UIStyle.SUCCESS, 20)
 	UIStyle.apply_button(%GlossaryButton, UIStyle.ACCENT_SOFT, 20)
-	%GlossaryButton.icon = load(Glossary.BOOK_ICON)
-	%GlossaryButton.add_theme_constant_override("icon_max_width", 24)
+	Glossary.setup_button(%GlossaryButton, 24)
 	UIStyle.apply_button(%QuitButton, UIStyle.ACCENT_SOFT, 20)
 
 	%PlayButton.pressed.connect(_on_play_pressed)

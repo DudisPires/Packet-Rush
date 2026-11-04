@@ -40,8 +40,11 @@ func present(tag: String, title: String, body: String, device_type := "", button
 	%Body.text = Glossary.linkify(body)
 	# Se o texto cita termos do glossário, avisa que dá para clicar neles.
 	if "[g=" in body:
-		%Body.append_text("\n\n[font_size=13][color=#%s][img=14]%s[/img] Clique nos termos marcados com o livro para saber mais no Glossário.[/color][/font_size]" % [
-			UIStyle.TEXT_DIM.to_html(false), Glossary.BOOK_ICON])
+		var hint := "Clique nos termos marcados com o livro para saber mais no Glossário."
+		if not Glossary.ENABLED:
+			hint = "Os termos marcados com o livro serão explicados no Glossário (em breve)."
+		%Body.append_text("\n\n[font_size=13][color=#%s][img=14]%s[/img] %s[/color][/font_size]" % [
+			UIStyle.TEXT_DIM.to_html(false), Glossary.BOOK_ICON, hint])
 	%IconHolder.visible = device_type != ""
 	if device_type != "":
 		_icon.shape = Device.type_from_name(device_type)

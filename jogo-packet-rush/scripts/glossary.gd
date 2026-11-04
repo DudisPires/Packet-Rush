@@ -7,6 +7,10 @@ extends RefCounted
 ## linkify() transforma isso num link clicável com o ícone de livro. Ao clicar,
 ## qualquer GlossaryPanel aberto na cena mostra o termo (veja handle_meta).
 
+## Glossário liberado para o jogador? Enquanto for false, os botões mostram
+## "Em breve" e os termos marcados abrem só um aviso. Mude para true para liberar.
+const ENABLED := false
+
 const DATA_PATH := "res://levels/glossario.json"
 const BOOK_ICON := "res://assets/icons/book.svg"
 ## Grupo em que o GlossaryPanel se registra, para ser achado de qualquer lugar.
@@ -53,6 +57,15 @@ static func handle_meta(meta: Variant, from: Node) -> void:
 	var text := str(meta)
 	if text.begins_with(META_PREFIX):
 		from.get_tree().call_group(PANEL_GROUP, "open_entry", text.trim_prefix(META_PREFIX))
+
+
+## Aplica ícone e texto padrão num botão que abre o glossário.
+static func setup_button(button: Button, icon_size: int) -> void:
+	button.icon = load(BOOK_ICON)
+	button.add_theme_constant_override("icon_max_width", icon_size)
+	if not ENABLED:
+		button.text = "Glossário (Em breve)"
+		button.modulate = Color(1, 1, 1, 0.6)
 
 
 static func _load() -> Dictionary:

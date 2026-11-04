@@ -95,3 +95,41 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 bbcode_enabled = true
+
+[node name="ComingSoon" type="PanelContainer" parent="Center"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+
+[node name="Layout" type="VBoxContainer" parent="Center/ComingSoon"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="SoonIcon" type="TextureRect" parent="Center/ComingSoon/Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SoonTitle" type="Label" parent="Center/ComingSoon/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Glossário: em breve!"
+horizontal_alignment = 1
+
+[node name="SoonText" type="Label" parent="Center/ComingSoon/Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+text = "O Glossário está em construção e será liberado em uma próxima versão do jogo. Lá, cada termo marcado com o livro terá uma explicação completa."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="SoonButton" type="Button" parent="Center/ComingSoon/Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 42)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Entendi"

@@ -28,8 +28,8 @@ Em cada fase você recebe um objetivo de transmissão e um estoque de dispositiv
    permitidas. Quanto menos cabos usar, mais estrelas (de 1 a 3).
 
 Antes de cada fase uma janela explica um conceito de redes, e cada dispositivo novo é
-apresentado antes de ser desbloqueado. Termos marcados com o ícone de livro 📖 levam ao
-**Glossário**, que também pode ser aberto pelo botão no topo da tela ou na capa.
+apresentado antes de ser desbloqueado. Termos marcados com o ícone de livro 📖 serão
+explicados no **Glossário**, que será liberado em uma próxima versão.
 
 ### Controles
 
@@ -40,7 +40,7 @@ apresentado antes de ser desbloqueado. Termos marcados com o ícone de livro �
 | Devolver dispositivo ao painel | Clique direito no dispositivo |
 | Criar cabo | Clicar em um dispositivo e depois em outro |
 | Remover cabo | Clique direito no cabo |
-| Cancelar seleção / fechar glossário | `Esc` |
+| Cancelar seleção | `Esc` |
 
 ### Fases atuais
 

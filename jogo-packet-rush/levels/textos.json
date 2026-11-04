@@ -1,7 +1,7 @@
 {
 	"boas_vindas": {
 		"titulo": "Bem-vindo ao Packet Rush!",
-		"texto": "Você acaba de ser contratado como [b]administrador de redes[/b]. Sua missão é montar redes de computadores para que os [g=pacote]pacotes[/g] de dados cheguem ao destino certo, rápido e sem se perder.\n\nEm cada fase você vai:\n[b]1.[/b] Arrastar os dispositivos do painel [b]Dispositivos[/b] para a área da rede.\n[b]2.[/b] Ligar os dispositivos com cabos: clique em um e depois em outro.\n[b]3.[/b] Clicar em [b]Iniciar Transmissão[/b] e acompanhar os pacotes pela rede.\n\nSe algo der errado, o [b]Painel de Controle[/b] explica o motivo. E lembre: quanto menos cabos você usar, mais estrelas ganha!\n\nFicou com dúvida sobre algum termo? Abra o [b]Glossário[/b] no topo da tela, ou clique nos termos marcados com o livro."
+		"texto": "Você acaba de ser contratado como [b]administrador de redes[/b]. Sua missão é montar redes de computadores para que os [g=pacote]pacotes[/g] de dados cheguem ao destino certo, rápido e sem se perder.\n\nEm cada fase você vai:\n[b]1.[/b] Arrastar os dispositivos do painel [b]Dispositivos[/b] para a área da rede.\n[b]2.[/b] Ligar os dispositivos com cabos: clique em um e depois em outro.\n[b]3.[/b] Clicar em [b]Iniciar Transmissão[/b] e acompanhar os pacotes pela rede.\n\nSe algo der errado, o [b]Painel de Controle[/b] explica o motivo. E lembre: quanto menos cabos você usar, mais estrelas ganha!"
 	},
 	"dispositivos": {
 		"computador": {

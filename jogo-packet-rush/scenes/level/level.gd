@@ -89,8 +89,7 @@ func _style_layout() -> void:
 	%LevelName.add_theme_font_size_override("font_size", 16)
 	UIStyle.apply_button(%MenuButton, UIStyle.ACCENT_SOFT, 14)
 	UIStyle.apply_button(%GlossaryButton, UIStyle.ACCENT_SOFT, 14)
-	%GlossaryButton.icon = load(Glossary.BOOK_ICON)
-	%GlossaryButton.add_theme_constant_override("icon_max_width", 20)
+	Glossary.setup_button(%GlossaryButton, 20)
 	UIStyle.apply_button(%StartButton, UIStyle.SUCCESS, 18)
 
 
