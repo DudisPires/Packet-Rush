@@ -2,7 +2,7 @@ class_name NetworkSimulator
 extends RefCounted
 ## Regras da rede e busca de rota. Lógica pura: recebe um NetworkGraph e
 ## devolve um RouteResult dizendo se o pacote chega, por onde passa, quanto
-## demora e — se falhar — o motivo explicado de forma didática.
+## demora e, se falhar, o motivo explicado de forma didática.
 ##
 ## Regras (simplificadas para o jogo):
 ## 1. Computadores e servidores não repassam pacotes; só switches e roteadores.

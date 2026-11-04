@@ -1,4 +1,4 @@
-# Packet Rush — Arquitetura e convenções
+# Packet Rush: arquitetura e convenções
 
 Jogo de puzzle educativo sobre Redes de Computadores feito em **Godot 4.7**.
 O projeto Godot fica em `jogo-packet-rush/`; documentos de design ficam em `docs/`
@@ -89,7 +89,7 @@ de mudar sem mexer na interface.
 - Um script por cena, com o mesmo nome (`card.tscn` ↔ `card.gd`).
 - **UI por cenas simples + código:** os `.tscn` têm só a estrutura (containers e nós
   principais com *unique name* `%Nome`); cores e conteúdo dinâmico são definidos
-  no script. Cores **sempre** vêm de `UIStyle` — nada de cor "solta" no código.
+  no script. Cores **sempre** vêm de `UIStyle`, nada de cor "solta" no código.
 - Cards herdam de `Card` (`scenes/ui/card.gd`); para um card com comportamento
   próprio, crie um script `extends Card` e troque o script da instância no `.tscn`.
 - Mensagens para o jogador passam pelo log (`ControlPanelLog.log_message`) e devem

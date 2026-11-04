@@ -3,7 +3,7 @@ class_name DeviceIcon
 extends Node2D
 ## Ícone de um dispositivo. Enquanto não há sprites, desenha uma forma simples
 ## (placeholder) de acordo com o tipo. Se "texture" for preenchida, desenha a
-## imagem no lugar — é só isso que precisa mudar para usar arte de verdade.
+## imagem no lugar. É só isso que precisa mudar para usar arte de verdade.
 ## O ícone ocupa um retângulo de tamanho SIZE centrado em (0, 0).
 ## (@tool faz o desenho aparecer também dentro do editor.)
 
