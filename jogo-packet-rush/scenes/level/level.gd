@@ -1,19 +1,12 @@
 extends Control
-## Cena da fase. É o "maestro": carrega a fase atual (GameState), preenche os
-## cards e liga a área de rede, o simulador e a interface entre si.
 
-## Dados da fase carregada do JSON.
 var level: LevelData
-## Label do card de informações que mostra quantos cabos estão em uso.
 var _cables_value: Label
 
 const PACKET_SCENE := preload("res://scenes/network/packet.tscn")
-## Velocidade da animação: segundos de animação para cada ms de latência.
 const ANIM_SECONDS_PER_MS := 0.03
-## Intervalo (s) entre a saída de um pacote e do próximo.
 const PACKET_INTERVAL := 0.35
 
-## Estado da transmissão em andamento.
 var _transmitting := false
 var _packets_sent := 0
 var _packets_lost := 0
@@ -39,8 +32,6 @@ func _ready() -> void:
 
 	_fill_header()
 	_fill_cards()
-	# Os dispositivos apresentados nesta fase começam bloqueados e são
-	# liberados depois da janela de apresentação (_run_intro).
 	var introduced := GameState.introduced_before(GameState.current_level_index)
 	if GameState.replaying:
 		introduced.append_array(level.introduces)
@@ -49,8 +40,6 @@ func _ready() -> void:
 	_run_intro()
 
 
-## Janelas antes de jogar: boas-vindas (só na 1ª vez), conceito da fase e
-## apresentação de cada dispositivo novo. Ao reiniciar a fase, pula tudo.
 func _run_intro() -> void:
 	%NetworkArea.editing_enabled = false
 	%StartButton.disabled = true
@@ -78,11 +67,9 @@ func _run_intro() -> void:
 	%ControlPanel.log_message("Clique em \"Iniciar Transmissão\" para testar a conexão.")
 
 
-## Aplica cores/estilos nos elementos fixos do layout.
 func _style_layout() -> void:
 	UIStyle.apply_panel(%Header)
 	UIStyle.apply_panel(%NetworkFrame, UIStyle.BG_DARK)
-	# Sem margem interna: o grid vai até a borda do painel.
 	%NetworkFrame.get_theme_stylebox("panel").set_content_margin_all(1)
 	%Logo.add_theme_font_size_override("font_size", 26)
 	%Logo.add_theme_color_override("font_color", UIStyle.ACCENT)
@@ -93,7 +80,6 @@ func _style_layout() -> void:
 	UIStyle.apply_button(%StartButton, UIStyle.SUCCESS, 18)
 
 
-## Cabeçalho: nome da fase e "bolinhas" de progresso (uma por fase).
 func _fill_header() -> void:
 	%LevelName.text = level.name
 	for i in GameState.get_level_count():
@@ -104,13 +90,11 @@ func _fill_header() -> void:
 		sb.set_corner_radius_all(7)
 		sb.set_border_width_all(2)
 		sb.border_color = UIStyle.ACCENT
-		# Fases já passadas/atual ficam preenchidas.
 		sb.bg_color = UIStyle.ACCENT if i <= GameState.current_level_index else Color.TRANSPARENT
 		dot.add_theme_stylebox_override("panel", sb)
 		%LevelProgress.add_child(dot)
 
 
-## Cards da direita com os textos do JSON.
 func _fill_cards() -> void:
 	%ObjectiveCard.add_line(level.objective)
 	for concept in level.concepts:
@@ -122,7 +106,6 @@ func _fill_cards() -> void:
 	%StatusCard.reset(level.total_packets())
 
 
-## Atualiza as quantidades do painel Dispositivos com o que ainda falta colocar.
 func _update_palette() -> void:
 	for type in NetworkArea.DEVICE_SCENES:
 		var unplaced: Array[Dictionary] = %NetworkArea.get_unplaced(type)
@@ -140,9 +123,6 @@ func _on_start_pressed() -> void:
 	_start_transmission()
 
 
-# --- Transmissão -------------------------------------------------------------
-
-## Confere se a rede montada pode transmitir. Explica no log o que falta.
 func _check_network_ready() -> bool:
 	var missing: Array[Dictionary] = %NetworkArea.get_missing_required()
 	if not missing.is_empty():
@@ -151,7 +131,6 @@ func _check_network_ready() -> bool:
 			names.append(d.name)
 		%ControlPanel.log_message("Faltam dispositivos obrigatórios na rede: %s. Arraste-os do painel Dispositivos: sem eles não há quem envie ou receba os pacotes." % ", ".join(names), ControlPanelLog.Kind.ERROR)
 		return false
-	# Não impede a transmissão, mas avisa sobre equipamentos soltos.
 	for device in %NetworkArea.get_devices():
 		if device.cables.is_empty():
 			%ControlPanel.log_message("Atenção: %s está na rede mas sem nenhum cabo ligado; ele não participa da comunicação." % device.display_name, ControlPanelLog.Kind.WARNING)
@@ -172,10 +151,8 @@ func _start_transmission() -> void:
 	%StatusCard.set_state("Transmitindo...", UIStyle.ACCENT)
 	%ControlPanel.log_message("Iniciando transmissão de %d pacote(s)..." % level.total_packets())
 
-	# 1) Monta o grafo com a rede como está agora.
 	var graph := NetworkGraph.build(%NetworkArea.get_devices(), %NetworkArea.get_cables())
 
-	# 2) Calcula a rota de cada envio e explica no log.
 	var routes: Array[NetworkSimulator.RouteResult] = []
 	for entry in level.packets:
 		var route := NetworkSimulator.find_route(graph, entry.source, entry.destination, level.cable_latency_ms)
@@ -189,14 +166,12 @@ func _start_transmission() -> void:
 		else:
 			%ControlPanel.log_message("%s: FALHOU. %s" % [header, route.reason], ControlPanelLog.Kind.ERROR)
 
-	# 3) Solta os pacotes um a um (cada animação roda sozinha, sem esperar a anterior).
 	for i in level.packets.size():
 		for n in level.packets[i].count:
 			_send_packet(routes[i])
 			await get_tree().create_timer(PACKET_INTERVAL).timeout
 
 
-## Anima um pacote pela rota e contabiliza o resultado quando ele termina.
 func _send_packet(route: NetworkSimulator.RouteResult) -> void:
 	_packets_sent += 1
 	_packets_in_flight += 1
@@ -205,7 +180,6 @@ func _send_packet(route: NetworkSimulator.RouteResult) -> void:
 	var packet: Packet = PACKET_SCENE.instantiate()
 	%NetworkArea.get_packets_layer().add_child(packet)
 
-	# Pontos da animação e tempo de cada trecho (proporcional à latência).
 	var points: Array[Vector2] = []
 	var durations: Array[float] = []
 	for idx in route.path.size():
@@ -242,7 +216,6 @@ func _average_latency() -> float:
 	return float(total) / _latencies.size()
 
 
-## Confere o objetivo da fase depois que todos os pacotes terminaram.
 func _finish_transmission() -> void:
 	_transmitting = false
 	%NetworkArea.editing_enabled = true

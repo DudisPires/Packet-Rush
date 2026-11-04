@@ -1,9 +1,5 @@
 class_name InfoDialog
 extends Control
-## Janela de texto usada para a mensagem de boas-vindas, o conceito de cada
-## fase e a apresentação de um dispositivo novo. Uso (dentro de uma função):
-##     await %InfoDialog.present("CONCEITO", "Título", "Texto com [b]BBCode[/b]")
-## A função só "volta" quando o jogador clica no botão.
 
 signal closed
 
@@ -24,21 +20,17 @@ func _ready() -> void:
 	%ContinueButton.pressed.connect(_on_continue)
 	Glossary.connect_links(%Body)
 
-	# Ícone grande do dispositivo apresentado (escondido quando não há).
 	_icon = DeviceIcon.new()
 	_icon.scale = Vector2(1.5, 1.5)
 	%IconHolder.add_child(_icon)
 	%IconHolder.resized.connect(func(): _icon.position = %IconHolder.size / 2.0)
 
 
-## Mostra a janela e espera o jogador clicar no botão.
-## device_type: tipo do JSON ("switch"...) para mostrar o ícone, ou "" para nenhum.
 func present(tag: String, title: String, body: String, device_type := "", button_text := "Continuar") -> void:
 	%Tag.text = tag
 	%Tag.visible = tag != ""
 	%Title.text = title
 	%Body.text = Glossary.linkify(body)
-	# Se o texto cita termos do glossário, avisa que dá para clicar neles.
 	if "[g=" in body:
 		var hint := "Clique nos termos marcados com o livro para saber mais no Glossário."
 		if not Glossary.ENABLED:

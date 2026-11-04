@@ -1,22 +1,15 @@
 extends Node
-## Autoload "GameState": guarda o progresso entre cenas (qual fase está ativa)
-## e centraliza a troca de cenas. Acesse de qualquer script com GameState.<algo>.
 
 const TITLE_SCENE := "res://scenes/title/title_screen.tscn"
 const LEVEL_SCENE := "res://scenes/level/level.tscn"
 
-## Ordem das fases. Para adicionar uma fase nova, crie o JSON em res://levels/
-## e coloque o caminho aqui.
 const LEVEL_PATHS: Array[String] = [
 	"res://levels/fase_1.json",
 	"res://levels/fase_2.json",
 ]
 
-## Índice (em LEVEL_PATHS) da fase que está sendo jogada.
 var current_level_index := 0
-## Mostrar a mensagem de boas-vindas ao abrir a próxima fase (só ao clicar Jogar).
 var show_welcome := false
-## true quando a fase é reiniciada: não repete as janelas de introdução.
 var replaying := false
 
 
@@ -35,8 +28,6 @@ func get_level_count() -> int:
 	return LEVEL_PATHS.size()
 
 
-## Tipos de dispositivo já apresentados ao jogador ANTES da fase "level_index"
-## (soma dos "introduz" das fases anteriores).
 func introduced_before(level_index: int) -> Array[String]:
 	var types: Array[String] = []
 	for i in level_index:

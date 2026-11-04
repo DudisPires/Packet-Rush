@@ -1,7 +1,5 @@
 class_name NetworkStatus
 extends Card
-## Card "Status da Rede": pacotes enviados, latência média, perdidos e um
-## indicador geral do estado da rede.
 
 var _sent_value: Label
 var _latency_value: Label
@@ -20,7 +18,6 @@ func _ready() -> void:
 	_state_label = add_line("", UIStyle.TEXT_DIM, 15)
 
 
-## Volta tudo ao estado inicial (antes de transmitir).
 func reset(total_packets: int) -> void:
 	_sent_value.text = "0 / %d" % total_packets
 	_latency_value.text = "-- ms"
@@ -29,8 +26,6 @@ func reset(total_packets: int) -> void:
 	set_state("Aguardando transmissão", UIStyle.TEXT_DIM)
 
 
-## Atualiza os números durante/depois da transmissão.
-## avg_latency < 0 significa "ainda sem pacotes entregues".
 func update_stats(sent: int, total: int, avg_latency: float, lost: int) -> void:
 	_sent_value.text = "%d / %d" % [sent, total]
 	_latency_value.text = "-- ms" if avg_latency < 0 else "%d ms" % roundi(avg_latency)

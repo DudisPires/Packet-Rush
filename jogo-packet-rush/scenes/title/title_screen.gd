@@ -1,6 +1,4 @@
 extends Control
-## Tela de título: Jogar, Glossário e Sair.
-## Os nós são definidos no .tscn; aqui só aplicamos estilo e ligamos os sinais.
 
 
 func _ready() -> void:

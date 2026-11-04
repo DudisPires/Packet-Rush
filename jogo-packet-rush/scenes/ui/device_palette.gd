@@ -1,13 +1,8 @@
 class_name DevicePalette
 extends Card
-## Painel "Dispositivos" (à esquerda): o estoque da fase. Cada tipo mostra
-## quantos ainda podem ser colocados e se algum é obrigatório. O jogador
-## arrasta daqui para a área da rede (veja PaletteEntry e NetworkArea).
 
-## Emitido para explicar no log por que um item não pode ser usado.
 signal message(text: String, kind: ControlPanelLog.Kind)
 
-## [tipo no JSON, nome exibido]
 const ENTRIES := [
 	["computador", "Computador"],
 	["servidor", "Servidor"],
@@ -15,7 +10,6 @@ const ENTRIES := [
 	["roteador", "Roteador"],
 ]
 
-## tipo -> PaletteEntry
 var _entries := {}
 
 
@@ -30,7 +24,6 @@ func _ready() -> void:
 	help.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 
 
-## Define quais tipos já foram apresentados ao jogador (os outros ficam bloqueados).
 func set_introduced(types: Array) -> void:
 	for type in _entries:
 		_entries[type].set_locked(type not in types)
@@ -40,7 +33,6 @@ func set_count(type: String, count: int, required_left: bool) -> void:
 	_entries[type].set_count(count, required_left)
 
 
-## Desbloqueia um tipo com animação (usado depois da janela de apresentação).
 func unlock(type: String) -> void:
 	await _entries[type].unlock_animated()
 
@@ -61,7 +53,6 @@ func _on_blocked_used(entry: PaletteEntry) -> void:
 		message.emit("Não há %s disponível para colocar nesta fase." % entry.label_text.to_lower(), ControlPanelLog.Kind.WARNING)
 
 
-## Um Control de tamanho fixo com um DeviceIcon (Node2D) centralizado dentro.
 func _make_icon_holder(type: Device.Type) -> Control:
 	var holder := Control.new()
 	holder.custom_minimum_size = Vector2(48, 40)

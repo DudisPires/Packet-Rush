@@ -1,7 +1,5 @@
 class_name StarRating
 extends Control
-## Desenha de 0 a 3 estrelas (preenchidas ou vazias) usando polígonos.
-## Para trocar por sprites no futuro, basta substituir o _draw() por TextureRects.
 
 @export var max_stars := 3:
 	set(value):
@@ -34,13 +32,11 @@ func _draw() -> void:
 		if i < stars:
 			draw_colored_polygon(points, UIStyle.WARNING)
 		else:
-			# Estrela vazia: só o contorno.
 			var outline := points.duplicate()
 			outline.append(points[0])
 			draw_polyline(outline, UIStyle.TEXT_DIM, 1.5, true)
 
 
-## Calcula os 10 vértices de uma estrela de 5 pontas.
 func _star_points(center: Vector2, outer: float, inner: float) -> PackedVector2Array:
 	var pts := PackedVector2Array()
 	for i in 10:

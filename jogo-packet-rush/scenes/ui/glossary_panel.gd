@@ -1,15 +1,6 @@
 class_name GlossaryPanel
 extends Control
-## Janela do Glossário: lista de termos à esquerda (agrupados por categoria)
-## e a explicação à direita. Os termos vêm de res://levels/glossario.json.
-##
-## Abre pelo botão "Glossário" ou clicando num termo com o ícone de livro em
-## qualquer texto do jogo (veja Glossary.linkify). Termos dentro da explicação
-## também são clicáveis e navegam pelo próprio glossário.
-##
-## Enquanto Glossary.ENABLED for false, mostra só o aviso "em breve" (%ComingSoon).
 
-## id do termo -> Button da lista
 var _buttons := {}
 var _current_id := ""
 
@@ -34,7 +25,6 @@ func _ready() -> void:
 	Glossary.connect_links(%EntryText)
 	_build_list()
 
-	# Aviso de "em breve".
 	var soon_style := UIStyle.panel_style(UIStyle.PANEL_BG, UIStyle.ACCENT)
 	soon_style.set_content_margin_all(24)
 	%ComingSoon.add_theme_stylebox_override("panel", soon_style)
@@ -91,7 +81,6 @@ func _style_list_button(button: Button) -> void:
 	button.add_theme_font_size_override("font_size", 14)
 
 
-## Abre o glossário. Sem id, mostra o último termo visto (ou o primeiro).
 func open_entry(id := "") -> void:
 	%Panel.visible = Glossary.ENABLED
 	%ComingSoon.visible = not Glossary.ENABLED
@@ -109,7 +98,6 @@ func close() -> void:
 	hide()
 
 
-## Mostra a explicação de um termo (sem abrir/fechar a janela).
 func show_entry(id: String) -> void:
 	var entry := Glossary.get_entry(id)
 	if entry.is_empty():
