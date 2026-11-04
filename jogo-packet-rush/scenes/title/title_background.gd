@@ -1,5 +1,6 @@
 class_name TitleBackground
 extends Control
+## (Ainda não usado: reservado para a capa da versão de lançamento.)
 ## Fundo animado da tela de título: uma "rede viva" com dispositivos espalhados,
 ## cabos entre eles e pacotes passeando de um dispositivo para outro.
 ## É só decoração: não usa a simulação de verdade e não recebe cliques.

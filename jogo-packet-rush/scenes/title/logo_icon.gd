@@ -1,6 +1,7 @@
 @tool
 class_name LogoIcon
 extends Control
+## (Ainda não usado: reservado para a capa da versão de lançamento.)
 ## Logo do Packet Rush: quatro "nós" de rede ligados ao centro, com um pacote
 ## girando entre eles. Desenhado em código; para usar uma imagem, troque este
 ## nó por um TextureRect.

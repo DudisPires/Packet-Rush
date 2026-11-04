@@ -2,8 +2,6 @@
 
 [ext_resource type="Script" path="res://scenes/title/title_screen.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/ui/glossary_panel.tscn" id="2"]
-[ext_resource type="Script" path="res://scenes/title/title_background.gd" id="3"]
-[ext_resource type="Script" path="res://scenes/title/logo_icon.gd" id="4"]
 
 [node name="TitleScreen" type="Control"]
 layout_mode = 3
@@ -23,16 +21,6 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.027, 0.067, 0.122, 1)
 
-[node name="NetworkBackground" type="Control" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-script = ExtResource("3")
-
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
@@ -41,72 +29,40 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="MenuPanel" type="PanelContainer" parent="Center"]
-unique_name_in_owner = true
+[node name="Menu" type="VBoxContainer" parent="Center"]
 layout_mode = 2
+theme_override_constants/separation = 16
 
-[node name="Menu" type="VBoxContainer" parent="Center/MenuPanel"]
-layout_mode = 2
-theme_override_constants/separation = 14
-
-[node name="TitleRow" type="HBoxContainer" parent="Center/MenuPanel/Menu"]
-layout_mode = 2
-alignment = 1
-theme_override_constants/separation = 18
-
-[node name="Logo" type="Control" parent="Center/MenuPanel/Menu/TitleRow"]
-custom_minimum_size = Vector2(84, 84)
-layout_mode = 2
-script = ExtResource("4")
-
-[node name="TitleBox" type="VBoxContainer" parent="Center/MenuPanel/Menu/TitleRow"]
-layout_mode = 2
-alignment = 1
-theme_override_constants/separation = 0
-
-[node name="Title" type="Label" parent="Center/MenuPanel/Menu/TitleRow/TitleBox"]
+[node name="Title" type="Label" parent="Center/Menu"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "PACKET RUSH"
+horizontal_alignment = 1
 
-[node name="Spacer" type="Control" parent="Center/MenuPanel/Menu"]
-custom_minimum_size = Vector2(0, 16)
+[node name="Spacer" type="Control" parent="Center/Menu"]
+custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
 
-[node name="PlayButton" type="Button" parent="Center/MenuPanel/Menu"]
+[node name="PlayButton" type="Button" parent="Center/Menu"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(300, 54)
+custom_minimum_size = Vector2(260, 52)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Jogar"
 
-[node name="GlossaryButton" type="Button" parent="Center/MenuPanel/Menu"]
+[node name="GlossaryButton" type="Button" parent="Center/Menu"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(300, 54)
+custom_minimum_size = Vector2(260, 52)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Glossário"
 
-[node name="QuitButton" type="Button" parent="Center/MenuPanel/Menu"]
+[node name="QuitButton" type="Button" parent="Center/Menu"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(300, 54)
+custom_minimum_size = Vector2(260, 52)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Sair"
-
-[node name="Footer" type="Label" parent="."]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -40.0
-offset_bottom = -14.0
-grow_horizontal = 2
-grow_vertical = 0
-text = "Eduardo Monteiro  ·  Felipe Paiva  ·  Davi Kreppel  ·  Leonardo Vieira"
-horizontal_alignment = 1
 
 [node name="GlossaryPanel" parent="." instance=ExtResource("2")]
 unique_name_in_owner = true
