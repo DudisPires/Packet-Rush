@@ -105,10 +105,10 @@ theme_override_constants/separation = 8
 
 [node name="DevicePalette" parent="Margin/Main/Body/LeftCenter/Top" instance=ExtResource("2")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(190, 0)
+custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 script = ExtResource("5")
-title = "Dispositivos"
+title = "Loja"
 
 [node name="NetworkFrame" type="PanelContainer" parent="Margin/Main/Body/LeftCenter/Top"]
 unique_name_in_owner = true

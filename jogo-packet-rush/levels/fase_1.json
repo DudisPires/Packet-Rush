@@ -1,6 +1,6 @@
 {
-	"nome": "Fase 1 - Cabo Direto",
-	"objetivo": "Coloque o PC 1 e o PC 2 na rede, ligue-os com um cabo e envie 3 pacotes do PC 1 para o PC 2.",
+	"nome": "Fase 1: Cabo Direto",
+	"objetivo": "Ligue o PC 1 ao PC 2 com um cabo. Eles vão trocar 20 pacotes entre si. Cada metro de cabo custa dinheiro!",
 	"conceitos": [
 		"[g=cabo_rede]Cabo de rede[/g] (ligação física)",
 		"[g=endereco_ip]Endereço IP[/g]",
@@ -8,19 +8,46 @@
 	],
 	"conceito": {
 		"titulo": "O que é uma rede?",
-		"texto": "Uma [g=rede]rede de computadores[/g] é um conjunto de dispositivos ligados entre si para trocar informações.\n\nTudo o que viaja pela rede é dividido em pequenos pedaços chamados [g=pacote]pacotes[/g]. Cada pacote sabe de onde veio e para onde vai: sua [g=origem_destino]origem e destino[/g].\n\nA forma mais simples de rede é ligar dois computadores diretamente com um [g=cabo_rede]cabo de rede[/g]."
+		"texto": "Uma [g=rede]rede de computadores[/g] é um conjunto de dispositivos ligados entre si para trocar informações.\n\nTudo o que viaja pela rede é dividido em pequenos pedaços chamados [g=pacote]pacotes[/g]. Cada pacote sabe de onde veio e para onde vai: sua [g=origem_destino]origem e destino[/g].\n\nA forma mais simples de rede é ligar dois computadores diretamente com um [g=cabo_rede]cabo de rede[/g]. Mas cabo custa dinheiro: quanto mais longe os equipamentos, mais metros você paga."
 	},
-	"introduz": ["computador"],
-	"dica": "Arraste os computadores para o grid. Depois clique em um e em outro para ligar o cabo. Clique direito remove.",
+	"introduz": [
+		"computador"
+	],
+	"desbloqueados": [],
+	"dica": "Clique em um computador e depois no outro para ligar o cabo. O preço depende do comprimento. Clique direito no cabo devolve o dinheiro.",
+	"orcamento": 200,
+	"custo_ideal": 110,
+	"loja": [],
+	"quantidade_pacotes": 20,
+	"servidores_minimos": 0,
 	"latencia_maxima": 50,
 	"perdas_permitidas": 0,
-	"cabos_ideais": 1,
 	"latencia_cabo": 10,
-	"dispositivos": [
-		{ "id": "pc1", "tipo": "computador", "nome": "PC 1", "ip": "192.168.1.10" },
-		{ "id": "pc2", "tipo": "computador", "nome": "PC 2", "ip": "192.168.1.20" }
+	"tamanho": [
+		17,
+		9
 	],
-	"pacotes": [
-		{ "origem": "pc1", "destino": "pc2", "quantidade": 3 }
+	"obstaculos": [],
+	"dispositivos": [
+		{
+			"id": "pc1",
+			"tipo": "computador",
+			"nome": "PC 1",
+			"ip": "192.168.1.10",
+			"posicao": [
+				3,
+				5
+			]
+		},
+		{
+			"id": "pc2",
+			"tipo": "computador",
+			"nome": "PC 2",
+			"ip": "192.168.1.20",
+			"posicao": [
+				14,
+				5
+			]
+		}
 	]
 }

@@ -9,15 +9,26 @@ class RouteResult:
 	var reason := ""
 
 
-static func find_route(graph: NetworkGraph, src: String, dst: String, cable_latency_ms: int) -> RouteResult:
+static func find_route(graph: NetworkGraph, src: String, dst: String) -> RouteResult:
 	var result := RouteResult.new()
 	var needs_router := not IpUtils.same_subnet_24(graph.get_ip(src), graph.get_ip(dst))
 
+	if graph.is_down(src):
+		result.path.assign([src])
+		result.reason = "%s está fora do ar (%s) e não consegue enviar o pacote." % [graph.get_device_name(src), graph.get_down_reason(src)]
+		return result
+
 	var path := _bfs(graph, src, dst, needs_router, false)
+	if not path.is_empty() and graph.is_down(dst):
+		# O pacote chega até o vizinho do destino e é perdido ali.
+		result.path = path.slice(0, path.size() - 1)
+		result.reason = "%s está fora do ar (%s): o pacote chegou até %s e foi perdido." % [
+			graph.get_device_name(dst), graph.get_down_reason(dst), graph.get_device_name(path[path.size() - 2])]
+		return result
 	if not path.is_empty():
 		result.success = true
 		result.path = path
-		result.latency_ms = route_latency(graph, path, cable_latency_ms)
+		result.latency_ms = route_latency(graph, path)
 		return result
 
 	var src_name := graph.get_device_name(src)
@@ -47,7 +58,7 @@ static func find_route(graph: NetworkGraph, src: String, dst: String, cable_late
 
 	if graph.neighbors(src).is_empty():
 		result.path.assign([src])
-		result.reason = "%s não tem nenhum cabo ligado, então o pacote não tem por onde sair." % src_name
+		result.reason = "%s não tem nenhuma conexão (cabo ou Wi-Fi), então o pacote não tem por onde sair." % src_name
 		return result
 
 	var first_hop := ""
@@ -64,17 +75,20 @@ static func find_route(graph: NetworkGraph, src: String, dst: String, cable_late
 	if first_hop != "":
 		where = "O pacote saiu de %s e chegou ao %s, mas foi perdido: " % [src_name, graph.get_device_name(first_hop)]
 	if graph.neighbors(dst).is_empty():
-		result.reason = where + "%s não tem nenhum cabo ligado, então não há como entregar o pacote a ele." % dst_name
+		result.reason = where + "%s não tem nenhuma conexão (cabo ou Wi-Fi), então não há como entregar o pacote a ele." % dst_name
 	else:
-		var detail := "não existe ligação física (cabos) até %s. Verifique as conexões." % dst_name
+		var detail := "não existe ligação (cabos ou Wi-Fi) até %s. Verifique as conexões." % dst_name
 		if where == "":
 			detail = detail[0].to_upper() + detail.substr(1)
 		result.reason = where + detail
 	return result
 
 
-static func route_latency(graph: NetworkGraph, path: Array[String], cable_latency_ms: int) -> int:
-	var total := (path.size() - 1) * cable_latency_ms
+## Soma a latência de cada ligação (cabo ou Wi-Fi) e de cada switch/roteador no caminho.
+static func route_latency(graph: NetworkGraph, path: Array[String]) -> int:
+	var total := 0
+	for i in range(1, path.size()):
+		total += graph.get_edge_latency(path[i - 1], path[i])
 	for i in range(1, path.size() - 1):
 		total += graph.get_latency(path[i])
 	return total
@@ -96,6 +110,8 @@ static func _bfs(graph: NetworkGraph, src: String, dst: String, needs_router: bo
 			continue
 
 		if node != src and not (hosts_forward or graph.is_forwarder(node)):
+			continue
+		if node != src and graph.is_down(node):
 			continue
 
 		for next in graph.neighbors(node):

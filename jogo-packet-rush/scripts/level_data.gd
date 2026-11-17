@@ -7,21 +7,120 @@ var concepts: Array[String] = []
 var hint := ""
 var concept_title := ""
 var concept_text := ""
+## Tipos apresentados nesta fase: janela explicativa e liberação animada na Loja.
 var introduces: Array[String] = []
+## Tipos já liberados na Loja desde o início, sem apresentação ("desbloqueados").
+var unlocked: Array[String] = []
+## A fase traz a lista "desbloqueados"? Sem ela (fases antigas), vale o que as fases
+## anteriores da campanha apresentaram.
+var has_unlocked_list := false
 var max_latency_ms := 100
 var allowed_losses := 0
-var ideal_cables := 1
 var cable_latency_ms := 10
 
+## Dinheiro disponível para comprar equipamentos e cabos.
+var budget := 1000
+## Gasto máximo para 3 estrelas.
+var ideal_cost := 0
+## Gasto máximo para 2 estrelas.
+var good_cost := 0
+## Ids do catálogo (levels/catalogo.json) à venda nesta fase. Vazio = tudo que estiver
+## liberado (apresentado ou desbloqueado) fica à venda.
+var shop: Array[String] = []
+## Preços só desta fase: { id_do_item: preço, "cabo_ethernet_por_metro": preço }.
+## O que não estiver aqui usa o preço padrão do catálogo.
+var price_overrides := {}
+## Efeitos especiais: [{ "tipo": id, "parametros": {...} }] (ver scripts/effects/).
+var effects: Array[Dictionary] = []
+
+## Tipos que enviam e recebem pacotes.
+const ENDPOINT_TYPES := ["computador", "servidor"]
+
+## Dispositivos fixos do cenário (computadores, e switches/roteadores já instalados).
+## Servidores não ficam aqui: o jogador compra na Loja.
 var devices: Array[Dictionary] = []
-var packets: Array[Dictionary] = []
+## Área jogável em células (dispositivos vão de 1 até largura/altura).
+var map_size := MapGeometry.DEFAULT_SIZE
+## Obstáculos físicos (paredes-linha e blocos), no formato de MapGeometry.
+## Bloqueiam dispositivos, cabos e o sinal Wi-Fi.
+var obstacles: Array[Dictionary] = []
+## Quantos pacotes cada transmissão envia. Origem e destino de cada um são sorteados.
+var packet_count := 30
+## Quantos servidores o jogador precisa comprar e colocar na rede.
+var min_servers := 0
 
 
+## Pacotes de uma transmissão: a quantidade da fase, ou mais se houver mais
+## computadores e servidores do que isso (cada um envia pelo menos 1).
+func packets_for(endpoint_count: int) -> int:
+	return maxi(packet_count, endpoint_count)
+
+
+## Pacotes esperados com o mínimo de servidores (usado nas validações e no card).
 func total_packets() -> int:
-	var total := 0
-	for p in packets:
-		total += p.count
-	return total
+	return packets_for(computer_count() + min_servers)
+
+
+func computer_count() -> int:
+	return devices.filter(func(d): return d.type == "computador").size()
+
+
+## Item à venda nesta fase: os marcados em "loja"; com a loja vazia, todos. Em ambos os
+## casos só dá para comprar se o tipo estiver liberado (apresentado ou desbloqueado).
+func is_for_sale(item_id: String) -> bool:
+	return shop.is_empty() or item_id in shop
+
+
+## Algum item deste tipo está à venda e o tipo está liberado em `released_types`?
+func sells_type(type: String, released_types: Array) -> bool:
+	if type not in released_types:
+		return false
+	return Catalog.items().any(func(item): return item.tipo == type and is_for_sale(item.id))
+
+
+func sells_servers() -> bool:
+	if shop.is_empty():
+		# Loja vazia vende tudo que estiver liberado. Sem a lista "desbloqueados" (fase
+		# antiga), a liberação vem das fases anteriores e não dá para saber aqui.
+		return not has_unlocked_list or "servidor" in unlocked or "servidor" in introduces
+	return shop.any(func(id): return Catalog.get_item(id).get("tipo", "") == "servidor")
+
+
+## Destinos possíveis para um remetente: computador -> outro computador ou servidor;
+## servidor -> computador (servidor não envia para servidor).
+## endpoints: [{ "id", "type" }] dos computadores e servidores na rede.
+static func destinations_for(sender: Dictionary, endpoints: Array) -> Array:
+	return endpoints.filter(func(d):
+		return d.id != sender.id and not (sender.type == "servidor" and d.type == "servidor"))
+
+
+## Sorteia os pacotes de uma transmissão: [{ "source", "destination" }].
+## endpoints: computadores e servidores que estão na rede agora (fixos + comprados).
+## Primeiro cada um envia 1 pacote (em ordem aleatória); o resto sai de remetentes
+## sorteados. O destino de cada pacote também é sorteado.
+func generate_packets(rng: RandomNumberGenerator, endpoints: Array) -> Array[Dictionary]:
+	var list: Array[Dictionary] = []
+	var all_senders := endpoints.filter(func(d): return not destinations_for(d, endpoints).is_empty())
+	if all_senders.is_empty():
+		return list
+	var order: Array = all_senders.duplicate()
+	_shuffle(order, rng)
+	var total := packets_for(all_senders.size())
+	while order.size() < total:
+		order.append(all_senders[rng.randi_range(0, all_senders.size() - 1)])
+	for i in total:
+		var source: Dictionary = order[i]
+		var options := destinations_for(source, endpoints)
+		list.append({ "source": source.id, "destination": options[rng.randi_range(0, options.size() - 1)].id })
+	return list
+
+
+static func _shuffle(array: Array, rng: RandomNumberGenerator) -> void:
+	for i in range(array.size() - 1, 0, -1):
+		var j := rng.randi_range(0, i)
+		var tmp = array[i]
+		array[i] = array[j]
+		array[j] = tmp
 
 
 func find_device(id: String) -> Dictionary:
@@ -31,9 +130,28 @@ func find_device(id: String) -> Dictionary:
 	return {}
 
 
-func stars_for_cables(cable_count: int) -> int:
-	if cable_count <= ideal_cables:
+func item_price(item_id: String) -> int:
+	if price_overrides.has(item_id):
+		return int(price_overrides[item_id])
+	return int(Catalog.get_item(item_id).get("preco", 0))
+
+
+func cable_price_per_meter() -> int:
+	if price_overrides.has(Catalog.CABLE_PRICE_KEY):
+		return int(price_overrides[Catalog.CABLE_PRICE_KEY])
+	return Catalog.cable_price_per_meter()
+
+
+## Adicional por metro de cabo dentro de paredes.
+func cable_wall_price_per_meter() -> int:
+	if price_overrides.has(Catalog.CABLE_WALL_PRICE_KEY):
+		return int(price_overrides[Catalog.CABLE_WALL_PRICE_KEY])
+	return Catalog.cable_wall_price_per_meter()
+
+
+func stars_for_cost(cost: int) -> int:
+	if cost <= ideal_cost:
 		return 3
-	if cable_count == ideal_cables + 1:
+	if cost <= good_cost:
 		return 2
 	return 1
