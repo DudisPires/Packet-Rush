@@ -1,0 +1,76 @@
+{
+	"nome": "Fase 3: Servidor",
+	"objetivo": "Compre um servidor e ligue-o à rede local. Os computadores vão enviar e receber dados dele: todos precisam alcançá-lo.\n",
+	"conceitos": [
+		"[g=servidor]Servidor[/g]: oferece serviços à rede",
+		"Modelo cliente-servidor",
+		"[g=origem_destino]Origem e destino[/g] dos [g=pacote]pacotes[/g]"
+	],
+	"conceito": {
+		"titulo": "Quem guarda e entrega os dados?",
+		"texto": "Quando você abre um site, assiste a um vídeo ou joga online, seu computador está conversando com um [g=servidor]servidor[/g]: um computador dedicado a [b]guardar dados e oferecer serviços[/b] para os outros.\n\nOs computadores que pedem esses serviços são chamados de [b]clientes[/b]. Eles enviam [g=pacote]pacotes[/g] ao servidor (\"me mande a página!\") e o servidor responde enviando pacotes de volta. É o [b]modelo cliente-servidor[/b].\n\nNa sua [g=rede_local]rede local[/g], o servidor entra como mais um dispositivo ligado ao [g=switch]switch[/g]. Ele tem só [b]1[/b] [g=porta_rede]porta de rede[/g] e custa caro, então escolha bem onde instalá-lo!"
+	},
+	"introduz": [
+		"servidor"
+	],
+	"desbloqueados": [],
+	"dica": "O servidor é caro e tem só 1 porta: ligue-o ao switch, junto com os PCs. Instale-o perto do switch para gastar menos cabo.",
+	"orcamento": 1000,
+	"custo_ideal": 690,
+	"loja": [],
+	"precos": {
+		"servidor_basico": 500
+	},
+	"quantidade_pacotes": 30,
+	"servidores_minimos": 1,
+	"latencia_maxima": 100,
+	"perdas_permitidas": 0,
+	"latencia_cabo": 10,
+	"tamanho": [
+		15,
+		10
+	],
+	"obstaculos": [],
+	"dispositivos": [
+		{
+			"id": "pc1",
+			"tipo": "computador",
+			"nome": "PC 1",
+			"ip": "192.168.1.10",
+			"posicao": [
+				8,
+				2
+			]
+		},
+		{
+			"id": "pc2",
+			"tipo": "computador",
+			"nome": "PC 2",
+			"ip": "192.168.1.11",
+			"posicao": [
+				3,
+				8
+			]
+		},
+		{
+			"id": "pc3",
+			"tipo": "computador",
+			"nome": "PC 3",
+			"ip": "192.168.1.12",
+			"posicao": [
+				13,
+				8
+			]
+		},
+		{
+			"id": "sw1",
+			"tipo": "switch",
+			"nome": "Switch 1",
+			"ip": "192.168.1.2",
+			"posicao": [
+				8,
+				6
+			]
+		}
+	]
+}

@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/network/cable.gd" id="1"]
+
+[node name="Cable" type="Line2D"]
+width = 4.0
+script = ExtResource("1")
