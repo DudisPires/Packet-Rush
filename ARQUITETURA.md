@@ -212,10 +212,9 @@ de mudar sem mexer na interface.
 
 ## Glossário
 
-> **Ainda não liberado.** Com `Glossary.ENABLED = false` (em `scripts/glossary.gd`),
+> **Liberado.** `Glossary.ENABLED = true` (em `scripts/glossary.gd`). Com `false`,
 > os botões mostram "Glossário (Em breve)" e os termos marcados com o livro abrem
-> só um aviso. Todo o código e os textos já estão prontos: para liberar, basta
-> mudar a constante para `true`.
+> só um aviso.
 
 - Termos em `levels/glossario.json` (`id`, `termo`, `categoria`, `texto`), lidos por
   `scripts/glossary.gd` (classe `Glossary`) e exibidos pelo `GlossaryPanel`

@@ -41,8 +41,8 @@ de transmissão e um **orçamento**. O desafio é conectar tudo gastando o míni
    permitidas. Quanto menos gastar, mais estrelas (de 1 a 3).
 
 Antes de cada fase uma janela explica um conceito de redes, e cada dispositivo novo é
-apresentado antes de ser desbloqueado. Termos marcados com o ícone de livro 📖 serão
-explicados no **Glossário**, que será liberado em uma próxima versão.
+apresentado antes de ser desbloqueado. Termos marcados com o ícone de livro 📖 abrem
+o **Glossário** direto na explicação daquele termo.
 
 ### Controles
 
