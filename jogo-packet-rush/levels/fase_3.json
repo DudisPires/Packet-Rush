@@ -1,0 +1,34 @@
+{
+	"nome": "Fase 3 - Roteador",
+	"objetivo": "Coloque todos os dispositivos na rede e ligue as duas redes com o roteador. Envie 6 pacotes entre as redes 192.168.1.x e 192.168.2.x dentro do limite de latência.",
+	"conceitos": [
+		"[g=roteador]Roteador[/g] (liga redes diferentes)",
+		"[g=gateway]Gateway[/g] (saída da rede local)",
+		"[g=salto]Saltos[/g] e [g=latencia]latência[/g]"
+	],
+	"conceito": {
+		"titulo": "Redes diferentes",
+		"texto": "Até agora todos os dispositivos estavam na mesma [g=sub_rede]sub-rede[/g] (192.168.1.x), e o [g=switch]switch[/g] resolvia tudo.\n\nAgora existem duas redes: [b]192.168.1.x[/b] e [b]192.168.2.x[/b]. O switch só entrega pacotes dentro da mesma sub-rede, então ele sozinho [b]não consegue[/b] levar um pacote de uma rede para a outra.\n\nPara atravessar de uma rede para outra é preciso um [g=roteador]roteador[/g]. Cada equipamento no caminho é um [g=salto]salto[/g] e soma [g=latencia]latência[/g]: nem sempre a rota mais \"organizada\" é a mais rápida."
+	},
+	"introduz": ["roteador"],
+	"dica": "Origem e destino em redes diferentes precisam passar pelo roteador. O roteador tem 4 portas: veja quantos switches você realmente precisa. Menos equipamentos no caminho também significa menos latência e menos cabos.",
+	"latencia_maxima": 70,
+	"perdas_permitidas": 0,
+	"cabos_ideais": 6,
+	"latencia_cabo": 10,
+	"dispositivos": [
+		{ "id": "pc1", "tipo": "computador", "nome": "PC 1", "ip": "192.168.1.10" },
+		{ "id": "pc2", "tipo": "computador", "nome": "PC 2", "ip": "192.168.1.20" },
+		{ "id": "pc3", "tipo": "computador", "nome": "PC 3", "ip": "192.168.1.30" },
+		{ "id": "sw1", "tipo": "switch", "nome": "Switch A", "ip": "192.168.1.2" },
+		{ "id": "rot", "tipo": "roteador", "nome": "Roteador", "ip": "192.168.1.1" },
+		{ "id": "sw2", "tipo": "switch", "nome": "Switch B", "ip": "192.168.2.2" },
+		{ "id": "pc4", "tipo": "computador", "nome": "PC 4", "ip": "192.168.2.10" },
+		{ "id": "srv", "tipo": "servidor", "nome": "Servidor", "ip": "192.168.2.50" }
+	],
+	"pacotes": [
+		{ "origem": "pc1", "destino": "srv", "quantidade": 2 },
+		{ "origem": "pc2", "destino": "pc4", "quantidade": 2 },
+		{ "origem": "pc3", "destino": "srv", "quantidade": 2 }
+	]
+}

@@ -16,7 +16,7 @@ var _latencies: Array[int] = []
 
 func _ready() -> void:
 	_style_layout()
-	%MenuButton.pressed.connect(GameState.go_to_title)
+	%MenuButton.pressed.connect(GameState.go_to_level_select)
 	%GlossaryButton.pressed.connect(%GlossaryPanel.open_entry.bind(""))
 	%StartButton.pressed.connect(_on_start_pressed)
 	%NetworkArea.message.connect(%ControlPanel.log_message)
@@ -243,6 +243,7 @@ func _finish_transmission() -> void:
 func _on_level_completed() -> void:
 	var cable_count: int = %NetworkArea.get_cables().size()
 	var stars := level.stars_for_cables(cable_count)
+	GameState.record_result(stars)
 	%HeaderStars.stars = stars
 	%NetworkArea.editing_enabled = false
 	%StartButton.disabled = true

@@ -70,7 +70,7 @@ text = "Glossário"
 [node name="MenuButton" type="Button" parent="Margin/Main/Header/Row"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Menu"
+text = "Fases"
 
 [node name="LevelName" type="Label" parent="Margin/Main/Header/Row"]
 unique_name_in_owner = true
