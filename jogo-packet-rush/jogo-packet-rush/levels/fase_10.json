@@ -1,0 +1,223 @@
+{
+	"nome": "Fase 10 - Obras em SJDR",
+	"objetivo": "Obras em SJDR rompem fibra e a Ynos segue sob ataque. Ligue as casas ao jogo e mitigue as perdas: no máximo 4 pacotes.",
+	"conceitos": [
+		"Rompimento de cabos (obras)",
+		"Redundância: [g=servidor]servidor[/g] espelho",
+		"Fibra x Ethernet: custo e risco"
+	],
+	"conceito": {
+		"titulo": "Obras na cidade",
+		"texto": "São João del-Rei está em obras: ruas abertas, escavadeiras e cabos sendo trocados. As escavações podem [b]romper os cabos de fibra óptica[/b] da sua rede no meio da transmissão.\n\nE os hackers não desistiram: o servidor da [b]Ynos[/b] continua sofrendo [b]ataques DDoS[/b].\n\nVocê não consegue impedir as obras nem os ataques, mas pode [b]mitigar as perdas[/b]: um servidor espelho para quando o principal cair ou ficar isolado, e [b]cabo Ethernet[/b] onde a fibra corre risco. Equilibre custo, velocidade e segurança."
+	},
+	"introduz": [],
+	"desbloqueados": [
+		"computador",
+		"servidor",
+		"switch",
+		"roteador"
+	],
+	"dica": "As obras só rompem fibra: nos trechos mais arriscados, o Ethernet é mais seguro. Um servidor espelho do outro lado do córrego mantém o jogo no ar se a travessia romper.",
+	"orcamento": 30000,
+	"custo_ideal": 22000,
+	"loja": [],
+	"efeitos": [
+		{
+			"tipo": "ataque_ddos",
+			"parametros": {
+				"chance": 100,
+				"pacote_inicio": 6,
+				"duracao_pacotes": 8,
+				"intervalo_pacotes": 6
+			}
+		},
+		{
+			"tipo": "rompimento_cabo",
+			"parametros": {
+				"chance": 100,
+				"pacote_inicio": 10,
+				"duracao_pacotes": 6,
+				"intervalo_pacotes": 8,
+				"so_fibra": true
+			}
+		}
+	],
+	"quantidade_pacotes": 40,
+	"servidores_minimos": 1,
+	"latencia_maxima": 150,
+	"perdas_permitidas": 4,
+	"latencia_cabo": 10,
+	"trafego": "servidores",
+	"tamanho": [
+		30,
+		16
+	],
+	"distancias_grandes": true,
+	"metros_por_quadrado": 25,
+	"obstaculos": [
+		{
+			"tipo": "parede",
+			"de": [
+				0,
+				9.5
+			],
+			"ate": [
+				31,
+				7.5
+			],
+			"espessura": 1.0
+		},
+		{
+			"tipo": "bloco",
+			"posicao": [
+				8,
+				5
+			],
+			"tamanho": [
+				3,
+				2
+			]
+		},
+		{
+			"tipo": "bloco",
+			"posicao": [
+				17,
+				2
+			],
+			"tamanho": [
+				4,
+				2
+			]
+		},
+		{
+			"tipo": "bloco",
+			"posicao": [
+				9,
+				11
+			],
+			"tamanho": [
+				3,
+				3
+			]
+		},
+		{
+			"tipo": "bloco",
+			"posicao": [
+				18,
+				12
+			],
+			"tamanho": [
+				2,
+				2
+			]
+		},
+		{
+			"tipo": "parede",
+			"de": [
+				20,
+				10
+			],
+			"ate": [
+				24,
+				10
+			],
+			"espessura": 0.2
+		},
+		{
+			"tipo": "parede",
+			"de": [
+				24,
+				10
+			],
+			"ate": [
+				24,
+				13
+			],
+			"espessura": 0.2
+		},
+		{
+			"tipo": "parede",
+			"de": [
+				24,
+				13
+			],
+			"ate": [
+				20,
+				13
+			],
+			"espessura": 0.2
+		}
+	],
+	"dispositivos": [
+		{
+			"id": "casa_matosinhos",
+			"tipo": "computador",
+			"nome": "Casa Matosinhos",
+			"ip": "192.168.1.10",
+			"posicao": [
+				4,
+				3
+			]
+		},
+		{
+			"id": "casa_centro",
+			"tipo": "computador",
+			"nome": "Casa Centro",
+			"ip": "192.168.1.11",
+			"posicao": [
+				13,
+				4
+			]
+		},
+		{
+			"id": "casa_fabricas",
+			"tipo": "computador",
+			"nome": "Casa Fábricas",
+			"ip": "192.168.1.12",
+			"posicao": [
+				25,
+				3
+			]
+		},
+		{
+			"id": "casa_tijuco",
+			"tipo": "computador",
+			"nome": "Casa Tijuco",
+			"ip": "192.168.1.13",
+			"posicao": [
+				5,
+				13
+			]
+		},
+		{
+			"id": "casa_bonfim",
+			"tipo": "computador",
+			"nome": "Casa Bonfim",
+			"ip": "192.168.1.14",
+			"posicao": [
+				15,
+				14
+			]
+		},
+		{
+			"id": "casa_marcal",
+			"tipo": "computador",
+			"nome": "Casa Colônia do Marçal",
+			"ip": "192.168.1.15",
+			"posicao": [
+				27,
+				14
+			]
+		},
+		{
+			"id": "ynos",
+			"tipo": "servidor",
+			"nome": "Servidor Ynos",
+			"ip": "192.168.1.100",
+			"posicao": [
+				22,
+				11
+			]
+		}
+	]
+}

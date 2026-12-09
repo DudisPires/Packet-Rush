@@ -1,0 +1,367 @@
+{
+	"nome": "Fase 9 - AAGIS no Campus",
+	"objetivo": "Instale o servidor do AAGIS e ligue os prédios do morro, do meio, da base e o RU e também à cidade. Todos precisam acessar o sistema.",
+	"conceitos": [
+		"[g=servidor]Servidor[/g] central (SIGAA)",
+		"Fibra óptica em longas distâncias",
+		"[g=rede_local]Rede do campus[/g]: vários prédios"
+	],
+	"conceito": {
+		"titulo": "Um sistema para o campus inteiro",
+		"texto": "O [b]AAGIS[/b] é o sistema onde alunos e professores veem notas, matrículas e turmas. Ele roda num [g=servidor]servidor[/g], e todo computador do campus precisa conseguir chegar até ele.\n\nNo Campus, os prédios ficam espalhados: um [b]no alto do morro[/b], um [b]no meio da subida[/b], um [b]na base[/b] e ainda o [b]RU[/b]. As distâncias são grandes, então cada metro de cabo pesa no orçamento.\n\nPara longas distâncias existe a [b]fibra óptica[/b]: cada cabo tem um custo de instalação, mas o metro é mais barato e os dados viajam mais rápido. Em cada prédio, um [g=switch]switch[/g] reúne os computadores e leva tudo até o servidor."
+	},
+	"introduz": [],
+	"desbloqueados": [
+		"computador",
+		"switch"
+	],
+	"dica": "As distâncias aqui são grandes: em trechos longos, a fibra óptica sai mais barata que o cabo comum. Pense onde o servidor fica mais perto de todos.",
+	"orcamento": 14000,
+	"custo_ideal": 7500,
+	"loja": [],
+	"precos": {
+		"cabo_fibra_por_metro": 5,
+		"cabo_fibra_inicial": 350
+	},
+	"quantidade_pacotes": 30,
+	"servidores_minimos": 0,
+	"latencia_maxima": 100,
+	"perdas_permitidas": 0,
+	"latencia_cabo": 10,
+	"tamanho": [
+		21,
+		21
+	],
+	"distancias_grandes": true,
+	"metros_por_quadrado": 10,
+	"obstaculos": [
+		{
+			"tipo": "parede",
+			"de": [
+				4,
+				2
+			],
+			"ate": [
+				4,
+				8
+			],
+			"espessura": 0.1
+		},
+		{
+			"tipo": "parede",
+			"de": [
+				4,
+				8
+			],
+			"ate": [
+				13,
+				8
+			],
+			"espessura": 0.1
+		},
+		{
+			"tipo": "parede",
+			"de": [
+				13,
+				8
+			],
+			"ate": [
+				13,
+				2
+			],
+			"espessura": 0.1
+		},
+		{
+			"tipo": "parede",
+			"de": [
+				13,
+				2
+			],
+			"ate": [
+				4,
+				2
+			],
+			"espessura": 0.1
+		},
+		{
+			"tipo": "parede",
+			"de": [
+				16,
+				12
+			],
+			"ate": [
+				16,
+				16
+			],
+			"espessura": 0.1
+		},
+		{
+			"tipo": "parede",
+			"de": [
+				16,
+				16
+			],
+			"ate": [
+				21,
+				16
+			],
+			"espessura": 0.1
+		},
+		{
+			"tipo": "parede",
+			"de": [
+				21,
+				16
+			],
+			"ate": [
+				22,
+				16
+			],
+			"espessura": 0.1
+		},
+		{
+			"tipo": "parede",
+			"de": [
+				22,
+				16
+			],
+			"ate": [
+				22,
+				12
+			],
+			"espessura": 0.1
+		},
+		{
+			"tipo": "parede",
+			"de": [
+				22,
+				12
+			],
+			"ate": [
+				16,
+				12
+			],
+			"espessura": 0.1
+		},
+		{
+			"tipo": "parede",
+			"de": [
+				7,
+				22
+			],
+			"ate": [
+				7,
+				19
+			],
+			"espessura": 0.2
+		},
+		{
+			"tipo": "parede",
+			"de": [
+				7,
+				19
+			],
+			"ate": [
+				17,
+				19
+			],
+			"espessura": 0.2
+		},
+		{
+			"tipo": "parede",
+			"de": [
+				17,
+				19
+			],
+			"ate": [
+				17,
+				23
+			],
+			"espessura": 0.2
+		},
+		{
+			"tipo": "parede",
+			"de": [
+				17,
+				23
+			],
+			"ate": [
+				7,
+				23
+			],
+			"espessura": 0.2
+		},
+		{
+			"tipo": "parede",
+			"de": [
+				7,
+				23
+			],
+			"ate": [
+				7,
+				22
+			],
+			"espessura": 0.2
+		},
+		{
+			"tipo": "parede",
+			"de": [
+				4,
+				10
+			],
+			"ate": [
+				4,
+				15
+			],
+			"espessura": 0.1
+		},
+		{
+			"tipo": "parede",
+			"de": [
+				4,
+				15
+			],
+			"ate": [
+				13,
+				15
+			],
+			"espessura": 0.1
+		},
+		{
+			"tipo": "parede",
+			"de": [
+				13,
+				15
+			],
+			"ate": [
+				13,
+				10
+			],
+			"espessura": 0.1
+		},
+		{
+			"tipo": "parede",
+			"de": [
+				4,
+				10
+			],
+			"ate": [
+				13,
+				10
+			],
+			"espessura": 0.1
+		}
+	],
+	"dispositivos": [
+		{
+			"id": "pc2",
+			"tipo": "computador",
+			"nome": "Predio Topo 2",
+			"ip": "192.168.1.11",
+			"posicao": [
+				11,
+				4
+			]
+		},
+		{
+			"id": "srv1",
+			"tipo": "servidor",
+			"nome": "AAGIS ",
+			"ip": "192.168.1.20",
+			"posicao": [
+				5,
+				6
+			]
+		},
+		{
+			"id": "pc3",
+			"tipo": "computador",
+			"nome": "RU",
+			"ip": "192.168.1.12",
+			"posicao": [
+				21,
+				15
+			]
+		},
+		{
+			"id": "pc4",
+			"tipo": "computador",
+			"nome": "Predio Meio 1",
+			"ip": "192.168.1.13",
+			"posicao": [
+				11,
+				11
+			]
+		},
+		{
+			"id": "pc5",
+			"tipo": "computador",
+			"nome": "Predio Meio 2",
+			"ip": "192.168.1.14",
+			"posicao": [
+				6,
+				13
+			]
+		},
+		{
+			"id": "pc6",
+			"tipo": "computador",
+			"nome": "Predio Base 4",
+			"ip": "192.168.1.15",
+			"posicao": [
+				3,
+				21
+			]
+		},
+		{
+			"id": "pc7",
+			"tipo": "computador",
+			"nome": "Predio Base 1",
+			"ip": "192.168.1.16",
+			"posicao": [
+				9,
+				21
+			]
+		},
+		{
+			"id": "pc8",
+			"tipo": "computador",
+			"nome": "Predio Base 2",
+			"ip": "192.168.1.17",
+			"posicao": [
+				12,
+				21
+			]
+		},
+		{
+			"id": "pc9",
+			"tipo": "computador",
+			"nome": "Predio Base 3",
+			"ip": "192.168.1.18",
+			"posicao": [
+				15,
+				21
+			]
+		},
+		{
+			"id": "pc1",
+			"tipo": "computador",
+			"nome": "Predio Topo 1",
+			"ip": "192.168.1.10",
+			"posicao": [
+				8,
+				4
+			]
+		},
+		{
+			"id": "srv2",
+			"tipo": "servidor",
+			"nome": "Cidade",
+			"ip": "192.168.1.30",
+			"posicao": [
+				1,
+				19
+			]
+		}
+	]
+}

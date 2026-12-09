@@ -1,0 +1,14 @@
+{
+	"_comentario": "Ordem das fases da campanha. O editor de fases (tools/level_editor) pode incluir fases aqui.",
+	"fases": [
+		"res://levels/fase_1.json",
+		"res://levels/fase_2.json",
+		"res://levels/fase_3.json",
+		"res://levels/fase_4.json",
+		"res://levels/fase_5.json",
+		"res://levels/fase_6.json",
+		"res://levels/fase_7.json",
+		"res://levels/fase_8.json",
+		"res://levels/fase_10.json"
+	]
+}
