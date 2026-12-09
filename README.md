@@ -77,6 +77,26 @@ o **Glossário** direto na explicação daquele termo.
 | 3 - Servidor | Servidor, modelo cliente-servidor | 3 computadores e 1 switch | servidor (1 obrigatório) |
 | 4 - Roteador | Redes diferentes, roteador, gateway, saltos e latência | 5 computadores em 2 redes, separados por uma parede | switch e roteador |
 | 5 - Três Redes | Sub-redes separadas, portas limitadas, saltos extras | 7 computadores em 3 redes, separados por paredes | switch, roteador e servidor (1 obrigatório) |
+| 6 - Topologia | Topologia em estrela e em árvore, switches ligados entre si | 11 computadores num corredor com 4 salas | switch de 4 e de 8 portas, servidor (1 obrigatório) |
+| 7 - Redundância | Redundância, topologia em anel, perda de pacotes. Evento: **rompimento de cabo** | 7 computadores em 3 salas com redes diferentes, separadas por paredes | switch e roteador |
+| 8 - Desafio do Campus | Tudo junto. Eventos: **interferência** no Wi-Fi e **ataque DDoS** | 9 computadores em 2 redes, dos dois lados de um prédio que bloqueia cabos | switch, roteador e servidor (2 obrigatórios) |
+
+### Glossário
+
+O **Glossário** pode ser aberto pelo botão na capa ou no topo de cada fase, e também
+clicando em qualquer termo marcado com o livro 📖. Ele reúne 25 termos de redes,
+organizados em categorias:
+
+| Categoria | Termos |
+| --- | --- |
+| Fundamentos | Rede de computadores, pacote, origem e destino, cabo de rede, porta de rede, rede local (LAN), Wi-Fi, modelo cliente-servidor, topologia de rede |
+| Endereçamento | Endereço IP, sub-rede, máscara de sub-rede, gateway padrão, DHCP, endereço MAC |
+| Dispositivos | Computador (host), servidor, switch, roteador |
+| Desempenho | Latência, salto (hop), perda de pacotes |
+| Falhas e segurança | Redundância, interferência eletromagnética, ataque DDoS |
+
+Os termos ficam em `jogo-packet-rush/levels/glossario.json` e podem ser editados sem
+mexer no código.
 
 Os preços ficam em `jogo-packet-rush/levels/catalogo.json` (valores iniciais da proposta
 de jogabilidade, a balancear nos playtests).

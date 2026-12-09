@@ -1,0 +1,157 @@
+{
+	"nome": "Fase 8: Desafio do Campus",
+	"objetivo": "Ligue a Administração (192.168.1.x) ao Laboratório (192.168.2.x), que ficam dos dois lados do prédio central, e instale 2 servidores. Há interferência no Wi-Fi e um ataque hacker vai derrubar um servidor durante a transmissão.",
+	"conceitos": [
+		"[g=interferencia]Interferência[/g] no [g=wifi]Wi-Fi[/g]",
+		"[g=ddos]Ataque DDoS[/g]",
+		"Tudo junto: [g=roteador]roteador[/g], [g=switch]switches[/g] e [g=porta_rede]portas[/g]"
+	],
+	"conceito": {
+		"titulo": "O desafio final",
+		"texto": "Você vai montar a rede de um campus inteiro, usando tudo o que aprendeu: [g=sub_rede]sub-redes[/g], [g=roteador]roteador[/g], [g=switch]switches[/g], [g=porta_rede]portas[/g] e [g=latencia]latência[/g].\n\nMas há dois problemas. Máquinas do campus causam [g=interferencia]interferência eletromagnética[/g], e o [g=wifi]Wi-Fi[/g] alcança só metade da distância normal. E hackers vão lançar um [g=ddos]ataque DDoS[/g] contra um dos servidores, que vai ficar fora do ar por alguns pacotes.\n\nOs pacotes perdidos durante o ataque são tolerados, mas o resto da rede precisa funcionar perfeitamente, gastando o mínimo possível."
+	},
+	"introduz": [],
+	"desbloqueados": [
+		"switch",
+		"roteador",
+		"servidor"
+	],
+	"dica": "O prédio central não deixa passar cabo: contorne por baixo, pelo corredor. Com a interferência, o Wi-Fi alcança só 3 m. Os servidores ficam na rede 192.168.1.x, então pacotes do Laboratório para eles passam pelo roteador.",
+	"orcamento": 2200,
+	"custo_ideal": 1720,
+	"loja": [],
+	"precos": {
+		"servidor_basico": 300
+	},
+	"quantidade_pacotes": 30,
+	"servidores_minimos": 2,
+	"latencia_maxima": 65,
+	"perdas_permitidas": 3,
+	"latencia_cabo": 10,
+	"tamanho": [
+		22,
+		12
+	],
+	"obstaculos": [
+		{
+			"tipo": "bloco",
+			"posicao": [
+				9,
+				0
+			],
+			"tamanho": [
+				4,
+				8
+			]
+		}
+	],
+	"efeitos": [
+		{
+			"tipo": "interferencia",
+			"parametros": {
+				"reducao_alcance": 50
+			}
+		},
+		{
+			"tipo": "ataque_ddos",
+			"parametros": {
+				"chance": 100,
+				"pacote_inicio": 10,
+				"duracao_pacotes": 3,
+				"intervalo_pacotes": 0
+			}
+		}
+	],
+	"dispositivos": [
+		{
+			"id": "adm1",
+			"tipo": "computador",
+			"nome": "Adm 1",
+			"ip": "192.168.1.10",
+			"posicao": [
+				2,
+				2
+			]
+		},
+		{
+			"id": "adm2",
+			"tipo": "computador",
+			"nome": "Adm 2",
+			"ip": "192.168.1.11",
+			"posicao": [
+				6,
+				2
+			]
+		},
+		{
+			"id": "adm3",
+			"tipo": "computador",
+			"nome": "Adm 3",
+			"ip": "192.168.1.12",
+			"posicao": [
+				2,
+				6
+			]
+		},
+		{
+			"id": "adm4",
+			"tipo": "computador",
+			"nome": "Adm 4",
+			"ip": "192.168.1.13",
+			"posicao": [
+				6,
+				6
+			]
+		},
+		{
+			"id": "lab1",
+			"tipo": "computador",
+			"nome": "Lab 1",
+			"ip": "192.168.2.10",
+			"posicao": [
+				16,
+				2
+			]
+		},
+		{
+			"id": "lab2",
+			"tipo": "computador",
+			"nome": "Lab 2",
+			"ip": "192.168.2.11",
+			"posicao": [
+				20,
+				2
+			]
+		},
+		{
+			"id": "lab3",
+			"tipo": "computador",
+			"nome": "Lab 3",
+			"ip": "192.168.2.12",
+			"posicao": [
+				16,
+				6
+			]
+		},
+		{
+			"id": "lab4",
+			"tipo": "computador",
+			"nome": "Lab 4",
+			"ip": "192.168.2.13",
+			"posicao": [
+				20,
+				6
+			]
+		},
+		{
+			"id": "lab5",
+			"tipo": "computador",
+			"nome": "Lab 5",
+			"ip": "192.168.2.14",
+			"posicao": [
+				18,
+				10
+			]
+		}
+	]
+}

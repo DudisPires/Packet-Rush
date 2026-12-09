@@ -1,0 +1,140 @@
+{
+	"nome": "Fase 7: Redundância",
+	"objetivo": "Três salas, cada uma com sua rede, precisam continuar trocando pacotes mesmo que um cabo se rompa no meio da transmissão.",
+	"conceitos": [
+		"[g=redundancia]Redundância[/g]: mais de um caminho",
+		"[g=topologia]Topologia[/g] em anel",
+		"[g=perda_pacotes]Perda de pacotes[/g]"
+	],
+	"conceito": {
+		"titulo": "E se um cabo romper?",
+		"texto": "Cabos se rompem: uma obra, um móvel arrastado, um conector com defeito. Se só existe [b]um caminho[/b] entre duas partes da rede, um cabo rompido separa essas partes e os [g=pacote]pacotes[/g] se perdem.\n\nA solução é a [g=redundancia]redundância[/g]: ter [b]mais de um caminho[/b]. Ligando os equipamentos em [b]anel[/b], se um cabo falhar os pacotes dão a volta pelo outro lado. O caminho alternativo é mais longo e soma [g=latencia]latência[/g], mas a rede continua funcionando.\n\nNesta fase, um cabo vai se romper durante a transmissão. Monte uma rede que aguente!"
+	},
+	"introduz": [],
+	"desbloqueados": [
+		"switch",
+		"roteador"
+	],
+	"dica": "As paredes bloqueiam o Wi-Fi: cada sala precisa do seu roteador. Roteadores ligados em fila deixam uma sala isolada se um cabo romper; ligue-os em anel. Computadores no Wi-Fi não dependem de cabo.",
+	"orcamento": 900,
+	"custo_ideal": 660,
+	"loja": [],
+	"precos": {},
+	"quantidade_pacotes": 30,
+	"servidores_minimos": 0,
+	"latencia_maxima": 100,
+	"perdas_permitidas": 2,
+	"latencia_cabo": 10,
+	"tamanho": [
+		19,
+		12
+	],
+	"obstaculos": [
+		{
+			"tipo": "parede",
+			"de": [
+				10,
+				0
+			],
+			"ate": [
+				10,
+				7
+			],
+			"espessura": 0.5
+		},
+		{
+			"tipo": "parede",
+			"de": [
+				0,
+				7
+			],
+			"ate": [
+				20,
+				7
+			],
+			"espessura": 0.5
+		}
+	],
+	"efeitos": [
+		{
+			"tipo": "rompimento_cabo",
+			"parametros": {
+				"chance": 100,
+				"pacote_inicio": 5,
+				"duracao_pacotes": 0
+			}
+		}
+	],
+	"dispositivos": [
+		{
+			"id": "pc1",
+			"tipo": "computador",
+			"nome": "Sala A 1",
+			"ip": "192.168.1.10",
+			"posicao": [
+				2,
+				2
+			]
+		},
+		{
+			"id": "pc2",
+			"tipo": "computador",
+			"nome": "Sala A 2",
+			"ip": "192.168.1.11",
+			"posicao": [
+				8,
+				2
+			]
+		},
+		{
+			"id": "pc3",
+			"tipo": "computador",
+			"nome": "Sala B 1",
+			"ip": "192.168.2.10",
+			"posicao": [
+				12,
+				2
+			]
+		},
+		{
+			"id": "pc4",
+			"tipo": "computador",
+			"nome": "Sala B 2",
+			"ip": "192.168.2.11",
+			"posicao": [
+				18,
+				2
+			]
+		},
+		{
+			"id": "pc5",
+			"tipo": "computador",
+			"nome": "Sala C 1",
+			"ip": "192.168.3.10",
+			"posicao": [
+				5,
+				11
+			]
+		},
+		{
+			"id": "pc6",
+			"tipo": "computador",
+			"nome": "Sala C 2",
+			"ip": "192.168.3.11",
+			"posicao": [
+				10,
+				12
+			]
+		},
+		{
+			"id": "pc7",
+			"tipo": "computador",
+			"nome": "Sala C 3",
+			"ip": "192.168.3.12",
+			"posicao": [
+				15,
+				11
+			]
+		}
+	]
+}

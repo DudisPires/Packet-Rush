@@ -1,0 +1,152 @@
+{
+	"nome": "Fase 6: Topologia",
+	"objetivo": "O escritório ocupa um corredor comprido com quatro salas. Ligue os 11 computadores e um servidor usando switches, sem passar do limite de latência.",
+	"conceitos": [
+		"[g=topologia]Topologia[/g] em estrela e em árvore",
+		"[g=switch]Switches[/g] ligados entre si",
+		"[g=salto]Saltos[/g] e [g=latencia]latência[/g]"
+	],
+	"conceito": {
+		"titulo": "O desenho da rede",
+		"texto": "Quando um [g=switch]switch[/g] só não tem [g=porta_rede]portas[/g] para todos, dá para ligar um switch em outro. O jeito de fazer essas ligações é a [g=topologia]topologia[/g] da rede.\n\nLigar os switches [b]em fila[/b], um no outro, gasta pouco cabo, mas um pacote que vai de uma ponta à outra atravessa todos eles: cada switch é um [g=salto]salto[/g] e soma [g=latencia]latência[/g].\n\nLigar vários switches a um [b]switch central[/b] (uma estrela de switches, ou árvore) deixa qualquer caminho curto. Escolha bem o desenho!"
+	},
+	"introduz": [],
+	"desbloqueados": [
+		"switch",
+		"servidor"
+	],
+	"dica": "Switches ligados em fila saem baratos, mas cada switch no caminho soma 5 ms, mais 10 ms do cabo. Um switch no meio ligando os outros encurta o caminho.",
+	"orcamento": 2000,
+	"custo_ideal": 1630,
+	"loja": [
+		"switch_4",
+		"switch_8",
+		"servidor_basico"
+	],
+	"precos": {
+		"switch_8": 350,
+		"servidor_basico": 300
+	},
+	"quantidade_pacotes": 30,
+	"servidores_minimos": 1,
+	"latencia_maxima": 55,
+	"perdas_permitidas": 0,
+	"latencia_cabo": 10,
+	"tamanho": [
+		26,
+		10
+	],
+	"obstaculos": [],
+	"dispositivos": [
+		{
+			"id": "pc1",
+			"tipo": "computador",
+			"nome": "PC 1",
+			"ip": "192.168.1.10",
+			"posicao": [
+				2,
+				2
+			]
+		},
+		{
+			"id": "pc2",
+			"tipo": "computador",
+			"nome": "PC 2",
+			"ip": "192.168.1.11",
+			"posicao": [
+				5,
+				2
+			]
+		},
+		{
+			"id": "pc3",
+			"tipo": "computador",
+			"nome": "PC 3",
+			"ip": "192.168.1.12",
+			"posicao": [
+				3,
+				9
+			]
+		},
+		{
+			"id": "pc4",
+			"tipo": "computador",
+			"nome": "PC 4",
+			"ip": "192.168.1.13",
+			"posicao": [
+				9,
+				2
+			]
+		},
+		{
+			"id": "pc5",
+			"tipo": "computador",
+			"nome": "PC 5",
+			"ip": "192.168.1.14",
+			"posicao": [
+				12,
+				2
+			]
+		},
+		{
+			"id": "pc6",
+			"tipo": "computador",
+			"nome": "PC 6",
+			"ip": "192.168.1.15",
+			"posicao": [
+				10,
+				9
+			]
+		},
+		{
+			"id": "pc7",
+			"tipo": "computador",
+			"nome": "PC 7",
+			"ip": "192.168.1.16",
+			"posicao": [
+				16,
+				2
+			]
+		},
+		{
+			"id": "pc8",
+			"tipo": "computador",
+			"nome": "PC 8",
+			"ip": "192.168.1.17",
+			"posicao": [
+				19,
+				2
+			]
+		},
+		{
+			"id": "pc9",
+			"tipo": "computador",
+			"nome": "PC 9",
+			"ip": "192.168.1.18",
+			"posicao": [
+				17,
+				9
+			]
+		},
+		{
+			"id": "pc10",
+			"tipo": "computador",
+			"nome": "PC 10",
+			"ip": "192.168.1.19",
+			"posicao": [
+				23,
+				2
+			]
+		},
+		{
+			"id": "pc11",
+			"tipo": "computador",
+			"nome": "PC 11",
+			"ip": "192.168.1.20",
+			"posicao": [
+				26,
+				2
+			]
+		}
+	]
+}
