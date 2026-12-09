@@ -1,14 +1,14 @@
 {
-	"nome": "Fase 4: Roteador",
-	"objetivo": "Os dois escritórios usam redes diferentes (192.168.1.x e 192.168.2.x). Compre um roteador e ligue as duas redes para que todos os computadores troquem pacotes dentro do limite de latência.",
+	"nome": "Fase 4: Matriz e Filial",
+	"objetivo": "A empresa abriu uma filial na sala ao lado, com outra rede (192.168.2.x). Os switches das duas salas já estão instalados: faça a Matriz e a Filial trocarem pacotes entre si.",
 	"conceitos": [
-		"[g=roteador]Roteador[/g] (liga redes diferentes)",
-		"[g=gateway]Gateway[/g] (saída da rede local)",
-		"[g=salto]Saltos[/g] e [g=latencia]latência[/g]"
+		"[g=roteador]Roteador[/g]: liga redes diferentes",
+		"[g=gateway]Gateway[/g]: a saída da rede local",
+		"[g=wifi]Wi-Fi[/g] do roteador"
 	],
 	"conceito": {
-		"titulo": "Redes diferentes",
-		"texto": "Até agora todos os dispositivos estavam na mesma [g=sub_rede]sub-rede[/g] (192.168.1.x), e o [g=switch]switch[/g] resolvia tudo.\n\nAgora existem duas redes: [b]192.168.1.x[/b] e [b]192.168.2.x[/b]. O switch só entrega pacotes dentro da mesma sub-rede, então ele sozinho [b]não consegue[/b] levar um pacote de uma rede para a outra.\n\nPara atravessar de uma rede para outra é preciso um [g=roteador]roteador[/g]: ele é o [g=gateway]gateway[/g] dos computadores. Cada equipamento no caminho é um [g=salto]salto[/g] e soma [g=latencia]latência[/g]: nem sempre a rede mais \"organizada\" é a mais rápida."
+		"titulo": "Duas redes, uma empresa",
+		"texto": "A empresa cresceu! A [b]Matriz[/b] usa a rede [b]192.168.1.x[/b] e a nova [b]Filial[/b], na sala ao lado, usa a rede [b]192.168.2.x[/b]. São duas [g=sub_rede]sub-redes[/g] diferentes.\n\nCada sala já tem o seu [g=switch]switch[/g], mas o switch só entrega pacotes [b]dentro da mesma sub-rede[/b]. Ligar um switch direto no outro [b]não resolve[/b]: os pacotes da Matriz para a Filial se perdem no caminho.\n\nPara um pacote passar de uma rede para outra, ele precisa de um [g=roteador]roteador[/g], que é o [g=gateway]gateway[/g] dos computadores: a porta de saída da rede local. E o roteador ainda tem [g=wifi]Wi-Fi[/g], que pode economizar cabos."
 	},
 	"introduz": [
 		"roteador"
@@ -16,39 +16,39 @@
 	"desbloqueados": [
 		"switch"
 	],
-	"dica": "A parede entre os escritórios bloqueia o Wi-Fi, e cabo que atravessa parede custa mais. O roteador tem 4 portas e Wi-Fi: veja quantos equipamentos você realmente precisa. Cada roteador no caminho soma 15 ms.",
-	"orcamento": 600,
-	"custo_ideal": 420,
+	"dica": "Um cabo direto entre os dois switches não funciona: as redes são diferentes. O roteador precisa ficar no caminho entre a Matriz e a Filial. A parede bloqueia o Wi-Fi, mas dentro de uma sala ele pode substituir vários cabos.",
+	"orcamento": 650,
+	"custo_ideal": 460,
 	"loja": [],
 	"precos": {},
 	"quantidade_pacotes": 30,
 	"servidores_minimos": 0,
-	"latencia_maxima": 60,
+	"latencia_maxima": 70,
 	"perdas_permitidas": 0,
 	"latencia_cabo": 10,
 	"tamanho": [
-		17,
-		9
+		20,
+		10
 	],
 	"obstaculos": [
 		{
 			"tipo": "parede",
 			"de": [
-				9,
+				10,
 				0
 			],
 			"ate": [
-				9,
-				11
+				10,
+				12
 			],
 			"espessura": 0.5
 		}
 	],
 	"dispositivos": [
 		{
-			"id": "pc1",
+			"id": "m1",
 			"tipo": "computador",
-			"nome": "PC 1",
+			"nome": "Recepção",
 			"ip": "192.168.1.10",
 			"posicao": [
 				2,
@@ -56,9 +56,9 @@
 			]
 		},
 		{
-			"id": "pc2",
+			"id": "m2",
 			"tipo": "computador",
-			"nome": "PC 2",
+			"nome": "Financeiro",
 			"ip": "192.168.1.11",
 			"posicao": [
 				2,
@@ -66,33 +66,63 @@
 			]
 		},
 		{
-			"id": "pc3",
+			"id": "m3",
 			"tipo": "computador",
-			"nome": "PC 3",
+			"nome": "Diretoria",
 			"ip": "192.168.1.12",
 			"posicao": [
-				6,
-				5
+				7,
+				9
 			]
 		},
 		{
-			"id": "pc4",
+			"id": "sw1",
+			"tipo": "switch",
+			"nome": "Switch Matriz",
+			"ip": "192.168.1.2",
+			"posicao": [
+				6,
+				4
+			]
+		},
+		{
+			"id": "f1",
 			"tipo": "computador",
-			"nome": "PC 4",
+			"nome": "Vendas 1",
 			"ip": "192.168.2.10",
 			"posicao": [
-				12,
+				18,
 				2
 			]
 		},
 		{
-			"id": "pc5",
+			"id": "f2",
 			"tipo": "computador",
-			"nome": "PC 5",
+			"nome": "Vendas 2",
 			"ip": "192.168.2.11",
 			"posicao": [
-				16,
+				18,
 				8
+			]
+		},
+		{
+			"id": "f3",
+			"tipo": "computador",
+			"nome": "Estoque",
+			"ip": "192.168.2.12",
+			"posicao": [
+				13,
+				9
+			]
+		},
+		{
+			"id": "sw2",
+			"tipo": "switch",
+			"nome": "Switch Filial",
+			"ip": "192.168.2.2",
+			"posicao": [
+				14,
+				4
 			]
 		}
 	]
