@@ -1,5 +1,5 @@
 {
-	"categorias": ["Fundamentos", "Endereçamento", "Dispositivos", "Desempenho"],
+	"categorias": ["Fundamentos", "Endereçamento", "Dispositivos", "Desempenho", "Falhas e segurança"],
 	"termos": [
 		{
 			"id": "rede",
@@ -23,7 +23,7 @@
 			"id": "cabo_rede",
 			"termo": "Cabo de rede",
 			"categoria": "Fundamentos",
-			"texto": "É a ligação física entre dois dispositivos. O mais comum é o cabo de [b]par trançado[/b] com conector [b]RJ-45[/b], que funciona bem até cerca de 100 metros.\n\nPara distâncias maiores usa-se [b]fibra óptica[/b], que transmite luz em vez de eletricidade. E o Wi-Fi faz o mesmo papel do cabo, só que por ondas de rádio.\n\nCada cabo ocupa uma [g=porta_rede]porta de rede[/g] em cada ponta e soma um pouco de [g=latencia]latência[/g]."
+			"texto": "É a ligação física entre dois dispositivos. O mais comum é o cabo de [b]par trançado[/b] com conector [b]RJ-45[/b], que funciona bem até cerca de 100 metros.\n\nPara distâncias maiores usa-se [b]fibra óptica[/b], que transmite luz em vez de eletricidade. E o [g=wifi]Wi-Fi[/g] faz o mesmo papel do cabo, só que por ondas de rádio.\n\nCada cabo ocupa uma [g=porta_rede]porta de rede[/g] em cada ponta e soma um pouco de [g=latencia]latência[/g]."
 		},
 		{
 			"id": "porta_rede",
@@ -36,6 +36,18 @@
 			"termo": "Rede local (LAN)",
 			"categoria": "Fundamentos",
 			"texto": "LAN (Local Area Network) é uma rede que cobre uma área pequena: uma casa, uma sala de aula, um escritório.\n\nNormalmente os dispositivos de uma LAN estão na mesma [g=sub_rede]sub-rede[/g] (ex.: todos com IP 192.168.1.x) e são ligados por [g=switch]switches[/g].\n\nQuando redes distantes são ligadas (entre cidades, por exemplo), temos uma [b]WAN[/b] (Wide Area Network). A ligação entre a LAN e outras redes é feita por um [g=roteador]roteador[/g]."
+		},
+		{
+			"id": "wifi",
+			"termo": "Wi-Fi",
+			"categoria": "Fundamentos",
+			"texto": "Wi-Fi é a rede [b]sem fio[/b]: os dados viajam por [b]ondas de rádio[/b] em vez de um [g=cabo_rede]cabo[/g]. Quem transmite o sinal é o [g=roteador]roteador[/g] (ou um ponto de acesso).\n\nO sinal tem um [b]alcance[/b] limitado: longe demais, ou com paredes no caminho, o dispositivo não consegue se conectar. [g=interferencia]Interferências[/g] também diminuem esse alcance.\n\nO Wi-Fi é prático e economiza cabos, mas costuma ter mais [g=latencia]latência[/g] e ser menos estável que a conexão cabeada."
+		},
+		{
+			"id": "cliente_servidor",
+			"termo": "Modelo cliente-servidor",
+			"categoria": "Fundamentos",
+			"texto": "É a forma mais comum de organizar a comunicação na rede. De um lado ficam os [b]clientes[/b] (computadores, celulares), que [b]fazem pedidos[/b]; do outro, o [g=servidor]servidor[/g], que [b]responde[/b] com os dados ou o serviço pedido.\n\nQuando você abre um site, seu navegador (cliente) pede a página e o servidor envia os [g=pacote]pacotes[/g] de volta: a [g=origem_destino]origem e o destino[/g] se invertem na resposta.\n\nComo muitos clientes dependem do mesmo servidor, se ele cair (por exemplo, num [g=ddos]ataque DDoS[/g]), todos ficam sem o serviço."
 		},
 		{
 			"id": "endereco_ip",
@@ -83,7 +95,7 @@
 			"id": "servidor",
 			"termo": "Servidor",
 			"categoria": "Dispositivos",
-			"texto": "Servidor é um computador (ou programa) que [b]oferece serviços[/b] para outros, os [b]clientes[/b]: páginas web, arquivos, e-mail, jogos online.\n\nEsse modelo se chama [b]cliente-servidor[/b]: o cliente faz um pedido e o servidor responde. Por isso o servidor costuma ser o [g=origem_destino]destino[/g] de muitos pacotes."
+			"texto": "Servidor é um computador (ou programa) que [b]oferece serviços[/b] para outros, os [b]clientes[/b]: páginas web, arquivos, e-mail, jogos online.\n\nEsse modelo se chama [g=cliente_servidor]cliente-servidor[/g]: o cliente faz um pedido e o servidor responde. Por isso o servidor costuma ser o [g=origem_destino]destino[/g] de muitos pacotes."
 		},
 		{
 			"id": "switch",
@@ -95,7 +107,7 @@
 			"id": "roteador",
 			"termo": "Roteador",
 			"categoria": "Dispositivos",
-			"texto": "O roteador liga [b]redes diferentes[/b] e escolhe o caminho (a [b]rota[/b]) que cada pacote deve seguir, usando uma [b]tabela de rotas[/b].\n\nEle olha o [g=endereco_ip]endereço IP[/g] de destino: se o pacote é para outra [g=sub_rede]sub-rede[/g], é o roteador que faz a ponte. Para os computadores da rede local, ele é o [g=gateway]gateway[/g].\n\nNo modelo de camadas, atua na [b]camada 3 (rede)[/b]. O roteador de casa também costuma fazer [g=dhcp]DHCP[/g] e Wi-Fi."
+			"texto": "O roteador liga [b]redes diferentes[/b] e escolhe o caminho (a [b]rota[/b]) que cada pacote deve seguir, usando uma [b]tabela de rotas[/b].\n\nEle olha o [g=endereco_ip]endereço IP[/g] de destino: se o pacote é para outra [g=sub_rede]sub-rede[/g], é o roteador que faz a ponte. Para os computadores da rede local, ele é o [g=gateway]gateway[/g].\n\nNo modelo de camadas, atua na [b]camada 3 (rede)[/b]. O roteador de casa também costuma fazer [g=dhcp]DHCP[/g] e [g=wifi]Wi-Fi[/g]."
 		},
 		{
 			"id": "latencia",
@@ -113,7 +125,25 @@
 			"id": "perda_pacotes",
 			"termo": "Perda de pacotes",
 			"categoria": "Desempenho",
-			"texto": "Acontece quando um [g=pacote]pacote[/g] [b]não chega ao destino[/b]. As causas mais comuns são: não existir caminho até o destino, cabo com defeito, equipamento sobrecarregado (congestionamento) ou interferência no Wi-Fi.\n\nAlguns protocolos, como o [b]TCP[/b], percebem a perda e reenviam o pacote. Outros, como o [b]UDP[/b] (usado em chamadas de vídeo e jogos), seguem em frente sem ele."
+			"texto": "Acontece quando um [g=pacote]pacote[/g] [b]não chega ao destino[/b]. As causas mais comuns são: não existir caminho até o destino, cabo com defeito, equipamento sobrecarregado (congestionamento) ou [g=interferencia]interferência[/g] no [g=wifi]Wi-Fi[/g].\n\nAlguns protocolos, como o [b]TCP[/b], percebem a perda e reenviam o pacote. Outros, como o [b]UDP[/b] (usado em chamadas de vídeo e jogos), seguem em frente sem ele."
+		},
+		{
+			"id": "redundancia",
+			"termo": "Redundância",
+			"categoria": "Falhas e segurança",
+			"texto": "Redundância é ter [b]mais de um caminho[/b] (ou equipamento) para a mesma comunicação. Se um [g=cabo_rede]cabo[/g] rompe ou um equipamento quebra, os [g=pacote]pacotes[/g] seguem pelo caminho alternativo e a rede continua funcionando.\n\nSem redundância, uma única falha pode causar [g=perda_pacotes]perda de pacotes[/g] e deixar dispositivos isolados. O custo é gastar mais em cabos e equipamentos, por isso redes importantes (bancos, hospitais, provedores) investem nisso."
+		},
+		{
+			"id": "interferencia",
+			"termo": "Interferência eletromagnética",
+			"categoria": "Falhas e segurança",
+			"texto": "São sinais indesejados que [b]atrapalham a transmissão[/b]. Motores e máquinas industriais, fornos de micro-ondas, outras redes sem fio e até paredes de metal podem causá-la.\n\nNo [g=wifi]Wi-Fi[/g], a interferência [b]reduz o alcance[/b] e a qualidade do sinal. Em cabos, ela pode corromper os dados; por isso existem cabos blindados e a [b]fibra óptica[/b], que usa luz e não sofre esse problema."
+		},
+		{
+			"id": "ddos",
+			"termo": "Ataque DDoS",
+			"categoria": "Falhas e segurança",
+			"texto": "DDoS (Distributed Denial of Service, ou ataque distribuído de negação de serviço) acontece quando hackers usam [b]milhares de dispositivos[/b] para inundar um [g=servidor]servidor[/g] com pedidos falsos.\n\nSobrecarregado, o servidor [b]deixa de responder[/b] também aos clientes de verdade, e os pacotes enviados a ele se perdem. Para se defender, empresas usam filtros de tráfego, servidores extras ([g=redundancia]redundância[/g]) e serviços especializados em absorver esses ataques."
 		}
 	]
 }

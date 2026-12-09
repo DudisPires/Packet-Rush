@@ -14,6 +14,9 @@ de pacotes na prática, e não com perguntas teóricas.
 
 ## Como jogar
 
+Ao clicar em **Jogar**, a tela de **seleção de fases** mostra todas as fases, as estrelas
+já conquistadas e quais estão liberadas: cada fase abre quando a anterior é concluída.
+
 Em cada fase você recebe um objetivo de transmissão e um estoque de dispositivos.
 
 1. **Monte a rede:** arraste os dispositivos do painel **Dispositivos** (à esquerda) para
@@ -47,7 +50,26 @@ o **Glossário** direto na explicação daquele termo.
 | Fase | Conceito | Dispositivos |
 | --- | --- | --- |
 | 1 - Cabo Direto | O que é uma rede, pacotes, origem e destino | 2 computadores |
-| 2 - Switch | Rede local (LAN), sub-rede | 3 computadores, 1 switch, 1 servidor |
+| 2 - Switch | Rede local (LAN), sub-rede e máscara | 3 computadores, 1 switch, 1 servidor |
+| 3 - Roteador | Roteador, gateway, saltos e latência | 4 computadores, 2 switches, 1 roteador, 1 servidor |
+| 4 - Três Redes | Sub-redes separadas, portas como recurso limitado | 5 computadores, 2 switches, 2 roteadores, 2 servidores |
+
+### Glossário
+
+O **Glossário** pode ser aberto pelo botão na capa ou no topo de cada fase, e também
+clicando em qualquer termo marcado com o livro 📖. Ele reúne 24 termos de redes,
+organizados em categorias:
+
+| Categoria | Termos |
+| --- | --- |
+| Fundamentos | Rede de computadores, pacote, origem e destino, cabo de rede, porta de rede, rede local (LAN), Wi-Fi, modelo cliente-servidor |
+| Endereçamento | Endereço IP, sub-rede, máscara de sub-rede, gateway padrão, DHCP, endereço MAC |
+| Dispositivos | Computador (host), servidor, switch, roteador |
+| Desempenho | Latência, salto (hop), perda de pacotes |
+| Falhas e segurança | Redundância, interferência eletromagnética, ataque DDoS |
+
+Os termos ficam em `jogo-packet-rush/levels/glossario.json` e podem ser editados sem
+mexer no código.
 
 ## Como rodar localmente
 
