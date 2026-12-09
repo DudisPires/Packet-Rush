@@ -1,6 +1,6 @@
 {
 	"nome": "Fase 10: Obras em SJDR",
-	"objetivo": "Obras em SJDR rompem fibra e a Ynos segue sob ataque. Ligue as casas ao jogo e mitigue as perdas: no máximo 4 pacotes.",
+	"objetivo": "Obras em SJDR podem romper os cabos de fibra. Ligue as casas ao servidor da Ynos e mitigue as perdas: no máximo 4 pacotes.",
 	"conceitos": [
 		"Rompimento de cabos (obras)",
 		"Redundância: [g=servidor]servidor[/g] espelho",
@@ -8,7 +8,7 @@
 	],
 	"conceito": {
 		"titulo": "Obras na cidade",
-		"texto": "São João del-Rei está em obras: ruas abertas, escavadeiras e cabos sendo trocados. As escavações podem [b]romper os cabos de fibra óptica[/b] da sua rede no meio da transmissão.\n\nE os hackers não desistiram: o servidor da [b]Ynos[/b] continua sofrendo [b]ataques DDoS[/b].\n\nVocê não consegue impedir as obras nem os ataques, mas pode [b]mitigar as perdas[/b]: um servidor espelho para quando o principal cair ou ficar isolado, e [b]cabo Ethernet[/b] onde a fibra corre risco. Equilibre custo, velocidade e segurança."
+		"texto": "São João del-Rei está em obras: ruas abertas, escavadeiras e cabos sendo trocados. As escavações podem [b]romper os cabos de fibra óptica[/b] da sua rede no meio da transmissão.\n\nOs jogadores das casas da cidade dependem do servidor da [b]Ynos[/b], a empresa de jogos de SJDR. Se o caminho até ele romper, a partida cai.\n\nVocê não consegue impedir as obras, mas pode [b]mitigar as perdas[/b]: um servidor espelho para quando o principal ficar isolado, e [b]cabo Ethernet[/b] onde a fibra corre risco. Equilibre custo, velocidade e segurança."
 	},
 	"introduz": [],
 	"desbloqueados": [
@@ -22,15 +22,6 @@
 	"custo_ideal": 22000,
 	"loja": [],
 	"efeitos": [
-		{
-			"tipo": "ataque_ddos",
-			"parametros": {
-				"chance": 100,
-				"pacote_inicio": 6,
-				"duracao_pacotes": 8,
-				"intervalo_pacotes": 6
-			}
-		},
 		{
 			"tipo": "rompimento_cabo",
 			"parametros": {
@@ -217,7 +208,8 @@
 			"posicao": [
 				22,
 				11
-			]
+			],
+			"portas": 2
 		}
 	]
 }
