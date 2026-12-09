@@ -1,0 +1,133 @@
+{
+	"nome": "Fase 5: Três Redes",
+	"objetivo": "A empresa tem três setores, cada um com sua rede: 192.168.1.x, 192.168.2.x e 192.168.3.x. Compre um servidor e ligue os três setores para que todos troquem pacotes dentro do limite de latência. Cada porta conta!",
+	"conceitos": [
+		"[g=sub_rede]Sub-redes[/g] separadas",
+		"[g=porta_rede]Portas[/g] como recurso limitado",
+		"[g=salto]Saltos[/g] extras somam [g=latencia]latência[/g]"
+	],
+	"conceito": {
+		"titulo": "Várias redes, poucas portas",
+		"texto": "Empresas costumam dividir a rede em várias [g=sub_rede]sub-redes[/g]: uma para cada setor, por exemplo. Aqui são três: [b]192.168.1.x[/b], [b]192.168.2.x[/b] e [b]192.168.3.x[/b]. O servidor que você comprar entra na rede 192.168.1.x.\n\nPara qualquer pacote ir de uma rede a outra, ele precisa passar por um [g=roteador]roteador[/g]. Mas [g=porta_rede]portas[/g] são limitadas: o roteador tem 4, o switch tem 4 ou 8, e cada computador ou servidor só tem 1.\n\nCada equipamento no caminho é um [g=salto]salto[/g] e soma [g=latencia]latência[/g]. Planejar bem quem liga em quem economiza dinheiro e deixa os pacotes mais rápidos."
+	},
+	"introduz": [],
+	"desbloqueados": [
+		"switch",
+		"roteador",
+		"servidor"
+	],
+	"dica": "As paredes bloqueiam o Wi-Fi, e cabo que atravessa parede custa mais. Um roteador por setor economiza cabo, mas cada roteador a mais no caminho soma 15 ms. O servidor não usa Wi-Fi: ligue-o com cabo.",
+	"orcamento": 1200,
+	"custo_ideal": 910,
+	"loja": [],
+	"precos": {
+		"servidor_basico": 300
+	},
+	"quantidade_pacotes": 30,
+	"servidores_minimos": 1,
+	"latencia_maxima": 70,
+	"perdas_permitidas": 0,
+	"latencia_cabo": 10,
+	"tamanho": [
+		20,
+		9
+	],
+	"obstaculos": [
+		{
+			"tipo": "parede",
+			"de": [
+				7,
+				0
+			],
+			"ate": [
+				7,
+				11
+			],
+			"espessura": 0.5
+		},
+		{
+			"tipo": "parede",
+			"de": [
+				14,
+				0
+			],
+			"ate": [
+				14,
+				11
+			],
+			"espessura": 0.5
+		}
+	],
+	"dispositivos": [
+		{
+			"id": "pc1",
+			"tipo": "computador",
+			"nome": "PC 1",
+			"ip": "192.168.1.10",
+			"posicao": [
+				2,
+				2
+			]
+		},
+		{
+			"id": "pc2",
+			"tipo": "computador",
+			"nome": "PC 2",
+			"ip": "192.168.1.11",
+			"posicao": [
+				2,
+				8
+			]
+		},
+		{
+			"id": "pc3",
+			"tipo": "computador",
+			"nome": "PC 3",
+			"ip": "192.168.1.12",
+			"posicao": [
+				5,
+				5
+			]
+		},
+		{
+			"id": "pc4",
+			"tipo": "computador",
+			"nome": "PC 4",
+			"ip": "192.168.2.10",
+			"posicao": [
+				10,
+				2
+			]
+		},
+		{
+			"id": "pc5",
+			"tipo": "computador",
+			"nome": "PC 5",
+			"ip": "192.168.2.11",
+			"posicao": [
+				11,
+				8
+			]
+		},
+		{
+			"id": "pc6",
+			"tipo": "computador",
+			"nome": "PC 6",
+			"ip": "192.168.3.10",
+			"posicao": [
+				17,
+				2
+			]
+		},
+		{
+			"id": "pc7",
+			"tipo": "computador",
+			"nome": "PC 7",
+			"ip": "192.168.3.11",
+			"posicao": [
+				19,
+				8
+			]
+		}
+	]
+}

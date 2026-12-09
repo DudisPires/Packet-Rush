@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene load_steps=3 format=3 uid="uid://5fcfueo11dj3"]
 
-[ext_resource type="Script" path="res://scenes/title/title_screen.gd" id="1"]
+[ext_resource type="Script" uid="uid://cqhxh0xh3rvgw" path="res://scenes/title/title_screen.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/ui/glossary_panel.tscn" id="2"]
 
 [node name="TitleScreen" type="Control"]
