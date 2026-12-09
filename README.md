@@ -14,6 +14,10 @@ de pacotes na prática, e não com perguntas teóricas.
 
 ## Como jogar
 
+Ao clicar em **Jogar**, a tela de **seleção de fases** mostra todas as fases, as estrelas
+já conquistadas e quais estão liberadas: cada fase abre quando a anterior é concluída, e
+o progresso fica salvo.
+
 Em cada fase os computadores e servidores já estão no mapa, e você recebe um objetivo
 de transmissão e um **orçamento**. O desafio é conectar tudo gastando o mínimo possível.
 
@@ -69,7 +73,10 @@ o **Glossário** direto na explicação daquele termo.
 | Fase | Conceito | No mapa | À venda |
 | --- | --- | --- | --- |
 | 1 - Cabo Direto | O que é uma rede, pacotes, origem e destino | 2 computadores | só cabo |
-| 2 - Switch | Rede local (LAN), portas | 3 computadores | switch de 4 e de 8 portas, servidor (1 obrigatório) |
+| 2 - Rede LAN | Rede local (LAN), switch, mesma sub-rede | 3 computadores | switch de 4 e de 8 portas |
+| 3 - Servidor | Servidor, modelo cliente-servidor | 3 computadores e 1 switch | servidor (1 obrigatório) |
+| 4 - Roteador | Redes diferentes, roteador, gateway, saltos e latência | 5 computadores em 2 redes, separados por uma parede | switch e roteador |
+| 5 - Três Redes | Sub-redes separadas, portas limitadas, saltos extras | 7 computadores em 3 redes, separados por paredes | switch, roteador e servidor (1 obrigatório) |
 
 Os preços ficam em `jogo-packet-rush/levels/catalogo.json` (valores iniciais da proposta
 de jogabilidade, a balancear nos playtests).

@@ -29,7 +29,8 @@ Se `godot` não estiver no PATH, use o caminho completo do executável.
 
 ```
 jogo-packet-rush/
-├─ autoload/game_state.gd      Autoload "GameState": fase atual e troca de cenas
+├─ autoload/game_state.gd      Autoload "GameState": fase atual, troca de cenas e
+│                              progresso salvo (estrelas por fase)
 ├─ levels/*.json               Fases, textos, glossário, catalogo.json (preços padrão)
 │                              e fases.json (ordem da campanha)
 ├─ tools/level_editor/         Editor de fases (NÃO faz parte do jogo exportado)
@@ -37,6 +38,7 @@ jogo-packet-rush/
 ├─ scenes/
 │  ├─ title/                   Tela de título (Jogar / Sair)
 │  ├─ level/                   Cena da fase: junta UI + rede + simulação
+│  ├─ level_select/            Seleção de fases (estrelas e fases liberadas)
 │  ├─ devices/                 Dispositivos (cena base + uma cena por tipo)
 │  ├─ network/                 Área da rede (grid), cabos e pacotes
 │  └─ ui/                      Cards, log, estrelas, diálogo de vitória
@@ -50,7 +52,9 @@ jogo-packet-rush/
 
 ## Fluxo geral
 
-1. `title_screen` → `GameState.start_game()` → abre `level.tscn`.
+1. `title_screen` → `GameState.start_game()` → abre `level_select.tscn` (seleção de
+   fases). Cada fase libera quando a anterior tem ao menos 1 estrela; ao escolher uma,
+   `GameState.start_level(i)` abre `level.tscn`.
 2. `level.gd` pede ao `LevelLoader` o JSON de `GameState.get_current_level_path()`,
    preenche os cards e a Loja; os dispositivos da fase ficam fixos no mapa.
 3. Introdução (`level.gd::_run_intro`, janelas do `InfoDialog`): boas-vindas (só ao
@@ -117,6 +121,10 @@ de mudar sem mexer na interface.
   ≤ `latencia_maxima`.
 - Estrelas (`LevelData.stars_for_cost`): gasto até `custo_ideal` = 3, até `custo_bom`
   (padrão: `custo_ideal` + 25%) = 2, acima disso = 1.
+- O melhor resultado de cada fase fica salvo em `user://progresso.cfg`
+  (`GameState.record_result`), indexado pelo nome do arquivo da fase (ex.: `fase_3`).
+  Assim, mudar a ordem em `fases.json` não bagunça o progresso. Fases abertas pelo
+  botão "Testar no jogo" do editor não salvam progresso.
 
 ## Orçamento e custos
 
