@@ -3,12 +3,12 @@
 	"objetivo": "Compre um servidor e ligue-o à rede local. Os computadores vão enviar e receber dados dele: todos precisam alcançá-lo.\n",
 	"conceitos": [
 		"[g=servidor]Servidor[/g]: oferece serviços à rede",
-		"Modelo cliente-servidor",
+		"[g=cliente_servidor]Modelo cliente-servidor[/g]",
 		"[g=origem_destino]Origem e destino[/g] dos [g=pacote]pacotes[/g]"
 	],
 	"conceito": {
 		"titulo": "Quem guarda e entrega os dados?",
-		"texto": "Quando você abre um site, assiste a um vídeo ou joga online, seu computador está conversando com um [g=servidor]servidor[/g]: um computador dedicado a [b]guardar dados e oferecer serviços[/b] para os outros.\n\nOs computadores que pedem esses serviços são chamados de [b]clientes[/b]. Eles enviam [g=pacote]pacotes[/g] ao servidor (\"me mande a página!\") e o servidor responde enviando pacotes de volta. É o [b]modelo cliente-servidor[/b].\n\nNa sua [g=rede_local]rede local[/g], o servidor entra como mais um dispositivo ligado ao [g=switch]switch[/g]. Ele tem só [b]1[/b] [g=porta_rede]porta de rede[/g] e custa caro, então escolha bem onde instalá-lo!"
+		"texto": "Quando você abre um site, assiste a um vídeo ou joga online, seu computador está conversando com um [g=servidor]servidor[/g]: um computador dedicado a [b]guardar dados e oferecer serviços[/b] para os outros.\n\nOs computadores que pedem esses serviços são chamados de [b]clientes[/b]. Eles enviam [g=pacote]pacotes[/g] ao servidor (\"me mande a página!\") e o servidor responde enviando pacotes de volta. É o [g=cliente_servidor]modelo cliente-servidor[/g].\n\nNa sua [g=rede_local]rede local[/g], o servidor entra como mais um dispositivo ligado ao [g=switch]switch[/g]. Ele tem só [b]1[/b] [g=porta_rede]porta de rede[/g] e custa caro, então escolha bem onde instalá-lo!"
 	},
 	"introduz": [
 		"servidor"

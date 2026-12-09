@@ -18,7 +18,7 @@
 		},
 		"roteador": {
 			"titulo": "Roteador",
-			"texto": "O roteador transmite [b]Wi-Fi[/b]: todo computador dentro do [b]raio de alcance[/b] se conecta sem cabo. O próprio roteador precisa de um cabo até o resto da rede.\n\nEle também liga [g=sub_rede]redes diferentes[/g] entre si (ex.: 192.168.1.x com 192.168.2.x), permitindo que um pacote saia da sua rede local e chegue a outra, como a internet.\n\nPassar por um roteador adiciona mais [g=latencia]latência[/g] do que passar por um switch, e o Wi-Fi é um pouco mais lento que o cabo."
+			"texto": "O roteador transmite [g=wifi]Wi-Fi[/g]: todo computador dentro do [b]raio de alcance[/b] se conecta sem cabo. O próprio roteador precisa de um cabo até o resto da rede.\n\nEle também liga [g=sub_rede]redes diferentes[/g] entre si (ex.: 192.168.1.x com 192.168.2.x), permitindo que um pacote saia da sua rede local e chegue a outra, como a internet.\n\nPassar por um roteador adiciona mais [g=latencia]latência[/g] do que passar por um switch, e o Wi-Fi é um pouco mais lento que o cabo."
 		}
 	}
 }
