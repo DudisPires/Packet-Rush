@@ -44,11 +44,21 @@ func pick_device(device_id: String, type_name: String) -> Device:
 	return options[rng.randi_range(0, options.size() - 1)]
 
 
-func pick_cable() -> Cable:
+## Sorteia um cabo funcionando. only_infrastructure: prefere cabos entre switches e
+## roteadores; se a rede não tiver nenhum, sorteia entre todos.
+func pick_cable(only_infrastructure := false) -> Cable:
 	var options := area.get_cables().filter(func(c): return not c.is_cut() and c.is_complete())
+	if only_infrastructure:
+		var infrastructure := options.filter(func(c): return _is_infrastructure(c))
+		if not infrastructure.is_empty():
+			options = infrastructure
 	if options.is_empty():
 		return null
 	return options[rng.randi_range(0, options.size() - 1)]
+
+
+func _is_infrastructure(cable: Cable) -> bool:
+	return cable.device_a.is_forwarder() and cable.device_b.is_forwarder()
 
 
 ## Deixa um dispositivo fora do ar até restore_device() ou o fim da transmissão.

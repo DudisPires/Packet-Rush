@@ -314,7 +314,7 @@ Parâmetros que faltarem usam o padrão do efeito. A fase pode ter vários efeit
 | Efeito (`tipo`) | O que faz | Parâmetros |
 | --- | --- | --- |
 | `ataque_ddos` | Um servidor comprado, sorteado, sai do ar; pacotes para ele se perdem | `chance` (%, sorteada a cada ataque), `pacote_inicio`, `duracao_pacotes` (0 = até o fim), `intervalo_pacotes` (0 = um ataque só; senão, pacotes entre o fim de um ataque e o começo do próximo) |
-| `rompimento_cabo` | Um cabo aleatório do jogador deixa de funcionar | `chance` (%), `pacote_inicio`, `duracao_pacotes` (0 = até o fim) |
+| `rompimento_cabo` | Um cabo aleatório do jogador deixa de funcionar | `chance` (%), `pacote_inicio`, `duracao_pacotes` (0 = até o fim), `apenas_infraestrutura` (só cabos entre switches e roteadores; se não houver nenhum, vale qualquer cabo) |
 | `interferencia` | Reduz o alcance do Wi-Fi na fase toda | `reducao_alcance` (%) |
 
 Como funciona:

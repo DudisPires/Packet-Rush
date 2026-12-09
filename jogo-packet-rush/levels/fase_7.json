@@ -15,7 +15,7 @@
 		"switch",
 		"roteador"
 	],
-	"dica": "As paredes bloqueiam o Wi-Fi: cada sala precisa do seu roteador. Roteadores ligados em fila deixam uma sala isolada se um cabo romper; ligue-os em anel. Computadores no Wi-Fi não dependem de cabo.",
+	"dica": "As paredes bloqueiam o Wi-Fi: cada sala precisa do seu roteador. O cabo que vai romper é um dos que ligam os roteadores; ligados em fila, uma sala fica isolada. Ligue-os em anel.",
 	"orcamento": 900,
 	"custo_ideal": 660,
 	"loja": [],
@@ -61,7 +61,8 @@
 			"parametros": {
 				"chance": 100,
 				"pacote_inicio": 5,
-				"duracao_pacotes": 0
+				"duracao_pacotes": 0,
+				"apenas_infraestrutura": true
 			}
 		}
 	],
