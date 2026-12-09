@@ -3,9 +3,14 @@ extends Card
 ## Loja: equipamentos do catálogo que o jogador compra e arrasta para a rede.
 
 signal message(text: String, kind: ControlPanelLog.Kind)
+## O jogador escolheu o tipo de cabo dos próximos fios (Catalog.CABLE_ETHERNET ou CABLE_FIBER).
+signal cable_type_selected(cable_type: String)
 
 var _entries: Array[PaletteEntry] = []
-var _cable_entry: PaletteEntry
+## Opções de cabo: { tipo: PaletteEntry }. Clicar escolhe o cabo dos próximos fios.
+var _cable_entries := {}
+var _selected_cable := Catalog.CABLE_ETHERNET
+var _fiber_for_sale := true
 
 
 func _ready() -> void:
@@ -15,9 +20,10 @@ func _ready() -> void:
 		var price := int(item.preco)
 		_add_entry(_make_icon_holder(Device.type_from_name(item.tipo)), item.nome, item.detalhe,
 			Catalog.money(price), item.id, item.tipo, price)
-	_cable_entry = _add_entry(_make_cable_holder(), "Cabo Ethernet", "cobrado por metro",
-		"%s/m" % Catalog.money(Catalog.cable_price_per_meter()))
-	var help := add_line("Arraste para comprar.\nClique direito devolve.", UIStyle.TEXT_DIM, 11)
+	_add_cable_entry(Catalog.CABLE_ETHERNET, "Cabo Ethernet", "barato, normal", Catalog.cable_price_per_meter())
+	_add_cable_entry(Catalog.CABLE_FIBER, "Fibra óptica", "mais rápida", Catalog.fiber_price_per_meter())
+	_refresh_cable_selection()
+	var help := add_line("Arraste para comprar.\nClique num cabo para usá-lo.\nClique direito devolve.", UIStyle.TEXT_DIM, 11)
 	help.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	help.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 
@@ -33,8 +39,18 @@ func apply_level(level: LevelData) -> void:
 		entry.set_for_sale(level.is_for_sale(entry.model_id))
 		var price := level.item_price(entry.model_id)
 		entry.set_price(price, Catalog.money(price))
-	var per_meter := level.cable_price_per_meter()
-	_cable_entry.set_price(per_meter, "%s/m" % Catalog.money(per_meter))
+	for type in _cable_entries:
+		var per_meter := level.cable_price(type)
+		_cable_entries[type].set_price(per_meter, "%s/m" % Catalog.money(per_meter))
+	# A fibra tem custo inicial por cabo: aparece no detalhe ("R$ 120 por cabo + metro").
+	var initial := level.cable_initial(Catalog.CABLE_FIBER)
+	_fiber_for_sale = level.sells_fiber()
+	var fiber: PaletteEntry = _cable_entries[Catalog.CABLE_FIBER]
+	fiber.modulate = Color.WHITE if _fiber_for_sale else Color(0.55, 0.55, 0.6)
+	fiber.set_detail(("%s por cabo, mais rápida" % Catalog.money(initial)) if _fiber_for_sale else "fora de estoque")
+	if not _fiber_for_sale and _selected_cable == Catalog.CABLE_FIBER:
+		select_cable(Catalog.CABLE_ETHERNET)
+	_refresh_cable_selection()
 
 
 ## Atualiza quais itens cabem no saldo restante.
@@ -81,10 +97,48 @@ func _make_icon_holder(type: Device.Type) -> Control:
 	return holder
 
 
-func _make_cable_holder() -> Control:
+func _make_cable_holder(color: Color) -> Control:
 	var holder := Control.new()
 	holder.custom_minimum_size = Vector2(44, 20)
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	holder.draw.connect(func():
-		holder.draw_line(Vector2(2, 10), Vector2(42, 10), UIStyle.ACCENT, 4.0))
+		holder.draw_line(Vector2(2, 10), Vector2(42, 10), color, 4.0))
 	return holder
+
+
+func _add_cable_entry(type: String, text: String, detail: String, per_meter: int) -> void:
+	var color := UIStyle.FIBER if type == Catalog.CABLE_FIBER else UIStyle.ACCENT
+	var entry := _add_entry(_make_cable_holder(color), text, detail, "%s/m" % Catalog.money(per_meter))
+	entry.tooltip_text = "Clique para usar este cabo nos próximos fios."
+	entry.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	entry.gui_input.connect(func(event):
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			select_cable(type))
+	_cable_entries[type] = entry
+
+
+## Escolhe o cabo dos próximos fios (se estiver à venda nesta fase).
+func select_cable(type: String) -> void:
+	if type == Catalog.CABLE_FIBER and not _fiber_for_sale:
+		message.emit("A fibra óptica não está à venda nesta fase.", ControlPanelLog.Kind.WARNING)
+		return
+	if type == _selected_cable:
+		return
+	_selected_cable = type
+	_refresh_cable_selection()
+	cable_type_selected.emit(type)
+
+
+func get_selected_cable() -> String:
+	return _selected_cable
+
+
+## Destaca o cabo escolhido com uma borda.
+func _refresh_cable_selection() -> void:
+	for type in _cable_entries:
+		var entry: PaletteEntry = _cable_entries[type]
+		if type == _selected_cable:
+			var color := UIStyle.FIBER if type == Catalog.CABLE_FIBER else UIStyle.ACCENT
+			entry.add_theme_stylebox_override("panel", UIStyle.panel_style(Color(color, 0.12), color))
+		else:
+			entry.add_theme_stylebox_override("panel", StyleBoxEmpty.new())

@@ -34,9 +34,10 @@ jogo-packet-rush/
 ├─ levels/*.json               Fases, textos, glossário, catalogo.json (preços padrão)
 │                              e fases.json (ordem da campanha)
 ├─ tools/level_editor/         Editor de fases (NÃO faz parte do jogo exportado)
+├─ tools/cover/                Capa do jogo (gera docs/capa.png; também fora do jogo exportado)
 ├─ assets/icons/               Sprites futuros (hoje os ícones são desenhados)
 ├─ scenes/
-│  ├─ title/                   Tela de título animada (Jogar / Glossário / Editor / Sair)
+│  ├─ title/                   Tela de título com a arte da capa animada (Jogar / Glossário / Sair / Editor)
 │  ├─ level/                   Cena da fase: junta UI + rede + simulação
 │  ├─ level_select/            Seleção de fases (estrelas e fases liberadas)
 │  ├─ devices/                 Dispositivos (cena base + uma cena por tipo)
@@ -134,9 +135,16 @@ de mudar sem mexer na interface.
   curvas), em metros arredondados para cima (`Cable.meters_for_path`).
 - Dispositivos da fase (computadores e, se o criador quiser, switches/roteadores já
   instalados) são do cenário: custo zero, não podem ser movidos nem devolvidos.
-- **Servidores são sempre comprados** na Loja (item `servidor_basico`). A fase define
-  `servidores_minimos`; sem eles a transmissão não começa. Um servidor comprado recebe
-  um IP livre na rede dos computadores (a partir de .100).
+- **Servidores** podem ser fixos (colocados pelo criador no editor, com selo FIXO) ou
+  comprados na Loja (item `servidor_basico`). `servidores_minimos` é quantos servidores
+  precisam estar na rede, contando os fixos; sem eles a transmissão não começa. Um
+  servidor comprado recebe um IP livre na rede dos computadores (a partir de .100).
+- **Servidor espelho (redundância)**: se o servidor de um pacote está fora do ar (DDoS)
+  ou inalcançável (cabo rompido no caminho), outro servidor da rede que esteja no ar e
+  alcançável assume o pacote, e o painel avisa. É assim que o jogador mitiga as perdas.
+- `"trafego": "servidores"` (editor: aba Objetivo, "Só cliente-servidor"): os pacotes vão
+  só de computador para servidor e de servidor para computador; não há pacotes entre
+  computadores. Sem essa chave, o sorteio inclui PC → PC.
 
 ## Mapa, paredes e cabos com curvas
 
@@ -197,6 +205,48 @@ de mudar sem mexer na interface.
   animação de falar (`Device.talk`, boca abrindo e fechando, sem texto); quem recebe
   fica surpreso (`Device.react("surpreso")`); se o pacote se perde, o remetente fica
   triste por um instante.
+
+## Fibra óptica
+
+- Dois tipos de cabo (`Catalog.CABLE_ETHERNET` e `CABLE_FIBER`), escolhidos clicando na
+  Loja (`DevicePalette.select_cable` → `NetworkArea.cable_type`). Um fio guarda o seu
+  tipo (`Cable.cable_type`); continuar um fio solto mantém o tipo dele.
+- Ethernet: R$ 10/m, sem custo fixo. Fibra: **custo inicial por cabo** (R$ 120) + metro
+  mais barato (R$ 6/m) e o pacote leva só 30% do atraso (`fibra_fator_latencia`). Em
+  trechos curtos o Ethernet compensa; em trechos longos, a fibra. Valores em
+  `catalogo.json` (`cabo_fibra_inicial`, `cabo_fibra_por_metro`), ajustáveis por fase em
+  `"precos"`. Ao cortar um trecho, o custo inicial fica num pedaço só.
+- A fibra só está à venda se a `"loja"` da fase tiver `"cabo_fibra"` (no editor: caixa
+  "Fibra óptica" na aba Loja e preços). Ela não conta para a regra "loja vazia = vende
+  tudo": `"loja": ["cabo_fibra"]` vende todos os equipamentos liberados e a fibra. As
+  fases sem `"cabo_fibra"` (1 a 8) não vendem fibra.
+
+## Distâncias grandes
+
+- Fase com `"distancias_grandes": true`: cada quadrado vale `"metros_por_quadrado"`
+  metros (padrão 10) e os equipamentos, cabos e pacotes aparecem a 60%
+  (`LevelData.BIG_DEVICE_SCALE`); a distância mínima entre equipamentos diminui na mesma
+  proporção e o zoom máximo aumenta. Cabos ficam proporcionalmente mais caros e o Wi-Fi
+  (alcance em metros) fica pequeno no mapa. No editor: aba Objetivo, "Escala do mapa".
+
+## Rede guardada por fase
+
+- Tudo que o jogador monta (equipamentos comprados, fios com tipo, curvas e pontas
+  soltas) é guardado a cada mudança em `user://redes.json`
+  (`NetworkArea.export_network` → `GameState.save_network`) e restaurado quando a fase
+  é aberta de novo, pelo "Repetir" ou pela seleção de fases (`import_network`). O que
+  não couber mais (fase mudada no editor, sem saldo, sem porta) é ignorado e avisado.
+  O botão "Limpar rede" devolve tudo. No modo teste do editor fica só na memória.
+
+## Tela de título
+
+- Usa a arte da capa (`scenes/title/cover_art.gd`, classe `CoverArt`) animada: os
+  pacotes andam pelos cabos, os computadores piscam de vez em quando e os botões ficam
+  no lugar das etiquetas (`CoverArt.MENU_POSITION`). Easter egg: clicar num computador
+  deixa ele surpreso. A bolinha do logo (`LogoIcon`) vai a um canto sorteado, entra no
+  quadradinho, some e recomeça. A capa (`tools/cover`) usa a mesma arte, parada.
+- Embaixo da linha de botões fica o botão **Editor de Fases**, visível só quando o jogo
+  roda pelo Godot (`GameState.can_open_level_editor`).
 
 ## Convenções
 
@@ -269,10 +319,10 @@ não salvas) e recarrega a ordem da campanha, caso ela tenha mudado.
   de `levels/catalogo.json` e só muda editando esse arquivo.
 - **Efeitos:** adicionar/remover efeitos especiais e ajustar os parâmetros de cada um.
   O formulário é gerado a partir de `get_param_defs()` do efeito.
-- **Mapa:** escolha Computador, Switch ou Roteador em "Colocar" e clique no mapa;
-  arraste para mover, clique direito para remover. Servidores não são colocados: o
-  jogador compra (defina "Servidores obrigatórios" na aba Objetivo e ponha o Servidor à
-  venda).
+- **Mapa:** escolha Computador, Servidor, Switch ou Roteador em "Colocar" e clique no
+  mapa; arraste para mover, clique direito para remover. Para o jogador comprar
+  servidores além dos fixos, aumente "Servidores obrigatórios" (aba Objetivo) e ponha o
+  Servidor à venda.
   - **Parede:** arraste de um ponto a outro; a espessura vem do campo "Espessura da
     parede (m)" (0,1 = fina, 1+ = grossa). Pode ser diagonal; deixe vãos para portas.
   - **Bloco:** arraste de um canto ao outro (obstáculo maciço).
@@ -313,8 +363,8 @@ Parâmetros que faltarem usam o padrão do efeito. A fase pode ter vários efeit
 
 | Efeito (`tipo`) | O que faz | Parâmetros |
 | --- | --- | --- |
-| `ataque_ddos` | Um servidor comprado, sorteado, sai do ar; pacotes para ele se perdem | `chance` (%, sorteada a cada ataque), `pacote_inicio`, `duracao_pacotes` (0 = até o fim), `intervalo_pacotes` (0 = um ataque só; senão, pacotes entre o fim de um ataque e o começo do próximo) |
-| `rompimento_cabo` | Um cabo aleatório do jogador deixa de funcionar | `chance` (%), `pacote_inicio`, `duracao_pacotes` (0 = até o fim), `apenas_infraestrutura` (só cabos entre switches e roteadores; se não houver nenhum, vale qualquer cabo) |
+| `ataque_ddos` | Um servidor no ar (fixo ou comprado), sorteado, sai do ar; pacotes para ele se perdem se não houver espelho | `chance` (%, sorteada a cada ataque), `pacote_inicio`, `duracao_pacotes` (0 = até o fim), `intervalo_pacotes` (0 = um ataque só; senão, pacotes entre o fim de um ataque e o começo do próximo) |
+| `rompimento_cabo` | Obras: um cabo aleatório do jogador deixa de funcionar (e é consertado depois de `duracao_pacotes`) | `chance` (%), `pacote_inicio`, `duracao_pacotes` (0 = até o fim), `intervalo_pacotes` (0 = um rompimento só; senão, pacotes entre o conserto e o próximo rompimento), `so_fibra` (true = só rompe cabos de fibra óptica), `apenas_infraestrutura` (só cabos entre switches e roteadores; se não houver nenhum, vale qualquer cabo) |
 | `interferencia` | Reduz o alcance do Wi-Fi na fase toda | `reducao_alcance` (%) |
 
 Como funciona:
@@ -341,3 +391,17 @@ Como funciona:
 ## Adicionando uma fase
 
 Use o editor de fases (acima). A ordem da campanha fica em `levels/fases.json`.
+
+## Capa do jogo (`tools/cover/`)
+
+`docs/capa.png` (1920x1080) é desenhada pela cena `tools/cover/cover.tscn`, que usa a
+mesma arte da tela de título (`scenes/title/cover_art.gd`), parada e com as etiquetas.
+Para mudar, edite `cover_art.gd` (posições dos dispositivos, cabos, pacotes e textos
+estão em constantes no topo) e gere de novo, da pasta do projeto Godot:
+
+```bash
+godot --path . -s res://tools/cover/render_cover.gd
+# versão maior, em 4K (16:9):
+godot --path . -s res://tools/cover/render_cover.gd -- 3840
+```
+

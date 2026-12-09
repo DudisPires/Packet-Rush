@@ -39,6 +39,15 @@ const ENDPOINT_TYPES := ["computador", "servidor"]
 ## Dispositivos fixos do cenário (computadores, e switches/roteadores já instalados).
 ## Servidores não ficam aqui: o jogador compra na Loja.
 var devices: Array[Dictionary] = []
+## "Distâncias grandes": cada quadrado vale mais metros e os equipamentos aparecem
+## menores (para caber uma rede maior, como a de um bairro ou de uma cidade).
+const BIG_DISTANCE_METERS := 10.0
+const BIG_DEVICE_SCALE := 0.6
+var big_distances := false
+## Quantos metros cada quadrado do grid vale nesta fase.
+var meters_per_cell := 1.0
+## Tamanho dos equipamentos no mapa (1 = normal; menor em "distâncias grandes").
+var device_scale := 1.0
 ## Área jogável em células (dispositivos vão de 1 até largura/altura).
 var map_size := MapGeometry.DEFAULT_SIZE
 ## Obstáculos físicos (paredes-linha e blocos), no formato de MapGeometry.
@@ -46,8 +55,11 @@ var map_size := MapGeometry.DEFAULT_SIZE
 var obstacles: Array[Dictionary] = []
 ## Quantos pacotes cada transmissão envia. Origem e destino de cada um são sorteados.
 var packet_count := 30
-## Quantos servidores o jogador precisa comprar e colocar na rede.
+## Quantos servidores precisam estar na rede (contando os fixos da fase e os comprados).
 var min_servers := 0
+## Tráfego cliente-servidor: os computadores só trocam pacotes com servidores (nada de
+## computador -> computador). JSON: "trafego": "servidores".
+var server_traffic_only := false
 
 
 ## Pacotes de uma transmissão: a quantidade da fase, ou mais se houver mais
@@ -58,17 +70,33 @@ func packets_for(endpoint_count: int) -> int:
 
 ## Pacotes esperados com o mínimo de servidores (usado nas validações e no card).
 func total_packets() -> int:
-	return packets_for(computer_count() + min_servers)
+	return packets_for(min_endpoints())
 
 
 func computer_count() -> int:
 	return devices.filter(func(d): return d.type == "computador").size()
 
 
+## Servidores colocados pelo criador da fase (fixos no mapa).
+func fixed_server_count() -> int:
+	return devices.filter(func(d): return d.type == "servidor").size()
+
+
+## Menor número de computadores + servidores que vai estar na rede.
+func min_endpoints() -> int:
+	return computer_count() + maxi(fixed_server_count(), min_servers)
+
+
 ## Item à venda nesta fase: os marcados em "loja"; com a loja vazia, todos. Em ambos os
 ## casos só dá para comprar se o tipo estiver liberado (apresentado ou desbloqueado).
 func is_for_sale(item_id: String) -> bool:
-	return shop.is_empty() or item_id in shop
+	var devices_shop := device_shop()
+	return devices_shop.is_empty() or item_id in devices_shop
+
+
+## Itens da "loja" sem a fibra: a fibra não conta para "loja vazia = vende tudo".
+func device_shop() -> Array:
+	return shop.filter(func(id): return id != Catalog.CABLE_FIBER_SHOP_ID)
 
 
 ## Algum item deste tipo está à venda e o tipo está liberado em `released_types`?
@@ -79,19 +107,24 @@ func sells_type(type: String, released_types: Array) -> bool:
 
 
 func sells_servers() -> bool:
-	if shop.is_empty():
+	if device_shop().is_empty():
 		# Loja vazia vende tudo que estiver liberado. Sem a lista "desbloqueados" (fase
 		# antiga), a liberação vem das fases anteriores e não dá para saber aqui.
 		return not has_unlocked_list or "servidor" in unlocked or "servidor" in introduces
-	return shop.any(func(id): return Catalog.get_item(id).get("tipo", "") == "servidor")
+	return device_shop().any(func(id): return Catalog.get_item(id).get("tipo", "") == "servidor")
 
 
 ## Destinos possíveis para um remetente: computador -> outro computador ou servidor;
-## servidor -> computador (servidor não envia para servidor).
+## servidor -> computador (servidor não envia para servidor). Com server_only (tráfego
+## cliente-servidor), computador só envia para servidor.
 ## endpoints: [{ "id", "type" }] dos computadores e servidores na rede.
-static func destinations_for(sender: Dictionary, endpoints: Array) -> Array:
+static func destinations_for(sender: Dictionary, endpoints: Array, server_only := false) -> Array:
 	return endpoints.filter(func(d):
-		return d.id != sender.id and not (sender.type == "servidor" and d.type == "servidor"))
+		if d.id == sender.id:
+			return false
+		if sender.type == "servidor":
+			return d.type != "servidor"
+		return d.type == "servidor" or not server_only)
 
 
 ## Sorteia os pacotes de uma transmissão: [{ "source", "destination" }].
@@ -100,7 +133,7 @@ static func destinations_for(sender: Dictionary, endpoints: Array) -> Array:
 ## sorteados. O destino de cada pacote também é sorteado.
 func generate_packets(rng: RandomNumberGenerator, endpoints: Array) -> Array[Dictionary]:
 	var list: Array[Dictionary] = []
-	var all_senders := endpoints.filter(func(d): return not destinations_for(d, endpoints).is_empty())
+	var all_senders := endpoints.filter(func(d): return not destinations_for(d, endpoints, server_traffic_only).is_empty())
 	if all_senders.is_empty():
 		return list
 	var order: Array = all_senders.duplicate()
@@ -110,7 +143,7 @@ func generate_packets(rng: RandomNumberGenerator, endpoints: Array) -> Array[Dic
 		order.append(all_senders[rng.randi_range(0, all_senders.size() - 1)])
 	for i in total:
 		var source: Dictionary = order[i]
-		var options := destinations_for(source, endpoints)
+		var options := destinations_for(source, endpoints, server_traffic_only)
 		list.append({ "source": source.id, "destination": options[rng.randi_range(0, options.size() - 1)].id })
 	return list
 
@@ -140,6 +173,30 @@ func cable_price_per_meter() -> int:
 	if price_overrides.has(Catalog.CABLE_PRICE_KEY):
 		return int(price_overrides[Catalog.CABLE_PRICE_KEY])
 	return Catalog.cable_price_per_meter()
+
+
+## Preço do metro de um tipo de cabo nesta fase (Catalog.CABLE_ETHERNET ou CABLE_FIBER).
+func cable_price(cable_type: String) -> int:
+	if cable_type != Catalog.CABLE_FIBER:
+		return cable_price_per_meter()
+	if price_overrides.has(Catalog.CABLE_FIBER_PRICE_KEY):
+		return int(price_overrides[Catalog.CABLE_FIBER_PRICE_KEY])
+	return Catalog.fiber_price_per_meter()
+
+
+## Custo fixo de cada cabo deste tipo nesta fase (o Ethernet não tem; a fibra tem).
+func cable_initial(cable_type: String) -> int:
+	if cable_type != Catalog.CABLE_FIBER:
+		return 0
+	if price_overrides.has(Catalog.CABLE_FIBER_INITIAL_KEY):
+		return int(price_overrides[Catalog.CABLE_FIBER_INITIAL_KEY])
+	return Catalog.fiber_initial_price()
+
+
+## A fibra óptica está à venda nesta fase? Só quando a "loja" tem "cabo_fibra" (as
+## fases antigas, com a loja vazia, não vendem fibra).
+func sells_fiber() -> bool:
+	return Catalog.CABLE_FIBER_SHOP_ID in shop
 
 
 ## Adicional por metro de cabo dentro de paredes.

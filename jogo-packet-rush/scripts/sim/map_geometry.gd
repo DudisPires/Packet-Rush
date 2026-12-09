@@ -34,7 +34,9 @@ static func from_json(o: Dictionary) -> Dictionary:
 			"type": "parede",
 			"a": Vector2(float(o.de[0]), float(o.de[1])),
 			"b": Vector2(float(o.ate[0]), float(o.ate[1])),
-			"half": thickness / Catalog.meters_per_cell() / 2.0,
+			# A espessura é desenhada em quadrados (1 m = 1 quadrado na escala normal),
+			# então a parede tem o mesmo tamanho na tela em qualquer escala.
+			"half": thickness / 2.0,
 			"thickness_m": thickness,
 		}
 	if o.has("posicao") and o.has("tamanho"):
@@ -88,7 +90,7 @@ static func wifi_blocked(a: Vector2, b: Vector2, obstacles: Array) -> bool:
 
 ## Metros de cabo dentro de paredes num caminho (pontos em células). Cada pedaço que
 ## passa por uma parede conta em metros inteiros, no mínimo 1 m por travessia.
-static func wall_meters(points: Array, obstacles: Array) -> int:
+static func wall_meters(points: Array, obstacles: Array, meters_per_cell := 1.0) -> int:
 	var total := 0
 	for o in obstacles:
 		if o.type != "parede" or (o.a as Vector2).distance_to(o.b) < 0.001:
@@ -101,7 +103,7 @@ static func wall_meters(points: Array, obstacles: Array) -> int:
 				for j in range(1, piece.size()):
 					length += piece[j - 1].distance_to(piece[j])
 				if length > 0.001:
-					total += maxi(1, ceili(snappedf(length * Catalog.meters_per_cell(), 0.01)))
+					total += maxi(1, ceili(snappedf(length * meters_per_cell, 0.01)))
 	return total
 
 

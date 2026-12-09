@@ -34,7 +34,8 @@ func setup(icon: Control, text: String, detail: String, price_label: String, ite
 
 
 func _ready() -> void:
-	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	if not has_theme_stylebox_override("panel"):
+		add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	mouse_filter = Control.MOUSE_FILTER_STOP
 
 	var row := HBoxContainer.new()
@@ -71,6 +72,11 @@ func set_locked(value: bool) -> void:
 
 func set_for_sale(value: bool) -> void:
 	for_sale = value
+	_refresh()
+
+
+func set_detail(text: String) -> void:
+	detail_text = text
 	_refresh()
 
 

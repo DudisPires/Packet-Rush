@@ -22,6 +22,18 @@ var path: Array[Vector2] = []
 var length_m := 0
 ## Preço do metro nesta fase (pode ser diferente do catálogo).
 var price_per_meter := 10
+## Metros por quadrado da fase e tamanho dos traços (menores em "distâncias grandes").
+var meters_per_cell := 1.0
+var width_scale := 1.0:
+	set(value):
+		width_scale = value
+		width = NORMAL_WIDTH * value
+## Custo fixo deste cabo (a fibra tem custo inicial; ao dividir o cabo, fica num pedaço só).
+var initial_cost := 0
+## Tipo do cabo: Catalog.CABLE_ETHERNET ou Catalog.CABLE_FIBER (mais cara e mais rápida).
+var cable_type := Catalog.CABLE_ETHERNET
+## Fração do atraso de um cabo Ethernet que este cabo leva (fibra < 1 = mais rápida).
+var latency_factor := 1.0
 ## Metros do fio que passam por dentro de paredes (pagam o adicional abaixo).
 var wall_m := 0
 var wall_price_per_meter := 15
@@ -36,7 +48,7 @@ var cut_reason := "":
 var hovered := false:
 	set(value):
 		hovered = value
-		width = HOVER_WIDTH if hovered and is_complete() and hovered_segment < 0 else NORMAL_WIDTH
+		width = (HOVER_WIDTH if hovered and is_complete() and hovered_segment < 0 else NORMAL_WIDTH) * width_scale
 		_refresh_color()
 ## Trecho sob o mouse (para mostrar qual será removido); -1 = nenhum.
 var hovered_segment := -1:
@@ -55,7 +67,7 @@ var waypoints: Array[Vector2]:
 
 
 func _ready() -> void:
-	width = NORMAL_WIDTH
+	width = NORMAL_WIDTH * width_scale
 	begin_cap_mode = Line2D.LINE_CAP_ROUND
 	end_cap_mode = Line2D.LINE_CAP_ROUND
 	joint_mode = Line2D.LINE_JOINT_ROUND
@@ -64,16 +76,16 @@ func _ready() -> void:
 
 
 ## Comprimento em metros de um caminho (pontos do tabuleiro), arredondado para cima.
-static func meters_for_path(points_list: Array, grid_size: int) -> int:
+static func meters_for_path(points_list: Array, grid_size: int, meters_per_cell := 1.0) -> int:
 	var pixels := 0.0
 	for i in range(1, points_list.size()):
 		pixels += (points_list[i - 1] as Vector2).distance_to(points_list[i])
-	var meters := pixels / grid_size * Catalog.meters_per_cell()
+	var meters := pixels / grid_size * meters_per_cell
 	return maxi(1, ceili(snappedf(meters, 0.01)))
 
 
 func cost() -> int:
-	return length_m * price_per_meter + wall_m * wall_price_per_meter
+	return initial_cost + length_m * price_per_meter + wall_m * wall_price_per_meter
 
 
 func is_cut() -> bool:
@@ -85,13 +97,18 @@ func is_complete() -> bool:
 	return device_a != null and device_b != null
 
 
+## Cor do cabo pelo tipo: azul (Ethernet) ou laranja (fibra óptica).
+func base_color() -> Color:
+	return UIStyle.FIBER if cable_type == Catalog.CABLE_FIBER else UIStyle.ACCENT
+
+
 func _refresh_color() -> void:
 	if is_cut():
 		default_color = Color(UIStyle.DANGER, 0.35)
 	elif not is_complete():
 		default_color = Color(UIStyle.WARNING, 0.85)
 	else:
-		default_color = UIStyle.DANGER if hovered and hovered_segment < 0 else UIStyle.ACCENT
+		default_color = UIStyle.DANGER if hovered and hovered_segment < 0 else base_color()
 	queue_redraw()
 
 
@@ -155,8 +172,8 @@ func update_points() -> void:
 	if device_b and path.size() > 1:
 		path[path.size() - 1] = device_b.position
 	points = PackedVector2Array(path)
-	length_m = Cable.meters_for_path(path, NetworkArea.GRID_SIZE)
-	wall_m = MapGeometry.wall_meters(path.map(func(p): return NetworkArea.board_to_cell(p)), obstacles)
+	length_m = Cable.meters_for_path(path, NetworkArea.GRID_SIZE, meters_per_cell)
+	wall_m = MapGeometry.wall_meters(path.map(func(p): return NetworkArea.board_to_cell(p)), obstacles, meters_per_cell)
 	_refresh_color()
 
 
@@ -204,6 +221,8 @@ func _draw() -> void:
 		draw_arc(path.back(), 6.0, 0, TAU, 16, UIStyle.WARNING, 2.0)
 
 	var text := "%d m" % length_m
+	if cable_type == Catalog.CABLE_FIBER:
+		text += " fibra"
 	if wall_m > 0:
 		text += " (%d m em parede)" % wall_m
 	if is_cut():

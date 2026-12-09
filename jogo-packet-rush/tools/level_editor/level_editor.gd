@@ -11,12 +11,12 @@ const LEVELS_DIR := "res://levels/"
 const NOT_LEVELS := ["catalogo.json", "textos.json", "glossario.json", "fases.json"]
 const INT_FIELDS := ["orcamento", "custo_ideal", "custo_bom", "latencia_maxima", "perdas_permitidas", "latencia_cabo", "quantidade_pacotes", "servidores_minimos"]
 ## Tipos que o criador posiciona no mapa (servidores são comprados pelo jogador).
-const PLACEABLE_TYPES := ["computador", "switch", "roteador"]
+const PLACEABLE_TYPES := ["computador", "servidor", "switch", "roteador"]
 ## Ordem das chaves ao salvar (chaves desconhecidas são mantidas no fim).
 const KEY_ORDER := ["nome", "objetivo", "conceitos", "conceito", "introduz", "desbloqueados", "dica",
 	"orcamento", "custo_ideal", "custo_bom", "loja", "precos", "efeitos",
 	"quantidade_pacotes", "servidores_minimos", "latencia_maxima", "perdas_permitidas", "latencia_cabo",
-	"tamanho", "obstaculos", "dispositivos"]
+	"trafego", "tamanho", "distancias_grandes", "metros_por_quadrado", "obstaculos", "dispositivos"]
 const TYPE_LABELS := { "computador": "Computador", "servidor": "Servidor", "switch": "Switch", "roteador": "Roteador", "parede": "Parede", "bloco": "Bloco" }
 const ID_PREFIX := { "computador": "pc", "servidor": "srv", "switch": "sw", "roteador": "rt" }
 const NAME_PREFIX := { "computador": "PC", "servidor": "Servidor", "switch": "Switch", "roteador": "Roteador" }
@@ -380,7 +380,7 @@ func _build_general() -> void:
 ## Ao liberar um tipo numa fase com lista de venda, os itens dele entram na venda
 ## (com a lista vazia, tudo que estiver liberado já fica à venda).
 func _put_type_on_sale(type: String) -> void:
-	if data.loja.is_empty():
+	if _device_shop_empty():
 		return
 	var added := []
 	for item in Catalog.items():
@@ -395,7 +395,12 @@ func _put_type_on_sale(type: String) -> void:
 
 ## Algum item deste tipo fica à venda no jogo (lista vazia = todos)?
 func _type_on_sale(type: String) -> bool:
-	return Catalog.items().any(func(item): return item.tipo == type and (data.loja.is_empty() or item.id in data.loja))
+	return Catalog.items().any(func(item): return item.tipo == type and (_device_shop_empty() or item.id in data.loja))
+
+
+## A lista de venda não tem nenhum equipamento (só a fibra, ou nada): vende todos.
+func _device_shop_empty() -> bool:
+	return data.loja.all(func(id): return id == Catalog.CABLE_FIBER_SHOP_ID)
 
 
 ## Um tipo apresentado já fica liberado: a caixa "desbloqueado" aparece marcada e travada.
@@ -438,18 +443,51 @@ func _build_objective() -> void:
 		"Quantos pacotes podem se perder e ainda assim vencer. Útil para fases com efeitos (ex.: DDoS).")
 	_field(grid2, "Latência por cabo (ms)", _spin(data.latencia_cabo, 0, 1000, 1, func(v): data.latencia_cabo = int(v)))
 
+	_section(_objective_box, "Escala do mapa")
+	var scale_grid := _grid(_objective_box)
+	var big := CheckBox.new()
+	big.text = "Distâncias grandes"
+	big.button_pressed = data.get("distancias_grandes", false)
+	var meters_spin := _spin(data.get("metros_por_quadrado", LevelData.BIG_DISTANCE_METERS), 1, 1000, 1, func(v):
+		if data.get("distancias_grandes", false):
+			data.metros_por_quadrado = int(v)
+			_refresh_map())
+	meters_spin.editable = big.button_pressed
+	big.toggled.connect(func(on):
+		meters_spin.editable = on
+		if on:
+			data.distancias_grandes = true
+			data.metros_por_quadrado = int(meters_spin.value)
+		else:
+			data.erase("distancias_grandes")
+			data.erase("metros_por_quadrado")
+		_set_dirty()
+		_refresh_map())
+	_field(scale_grid, "Mapa", big, "Cada quadrado vale mais metros e os equipamentos aparecem menores, para redes maiores (bairro, cidade). O jogador pode dar zoom.")
+	_field(scale_grid, "Metros por quadrado", meters_spin, "Quantos metros cada quadrado do grid vale nesta fase (afeta o preço dos cabos e o alcance do Wi-Fi).")
+
 	_section(_objective_box, "Pacotes")
 	var grid3 := _grid(_objective_box)
 	_field(grid3, "Pacotes por transmissão", _spin(data.quantidade_pacotes, 1, MAX_PACKETS, 1, func(v):
 		data.quantidade_pacotes = int(v)
 		_update_packets_hint()),
 		"Quanto mais pacotes, mais pares diferentes aparecem e mais a rede é testada.")
+	var traffic := CheckBox.new()
+	traffic.text = "Só cliente-servidor"
+	traffic.button_pressed = data.get("trafego", "") == "servidores"
+	traffic.toggled.connect(func(on):
+		if on:
+			data.trafego = "servidores"
+		else:
+			data.erase("trafego")
+		_set_dirty())
+	_field(grid3, "Tráfego", traffic, "Marcado: os computadores só trocam pacotes com servidores (ex.: jogadores e o servidor do jogo). Desmarcado: computadores também falam entre si.")
 	_field(grid3, "Servidores obrigatórios", _spin(data.servidores_minimos, 0, 20, 1, func(v):
 		data.servidores_minimos = int(v)
 		_update_packets_hint()),
-		"Quantos servidores o jogador precisa comprar e pôr na rede. Coloque um servidor à venda na aba Loja e preços.")
+		"Quantos servidores precisam estar na rede, contando os fixos que você colocou no mapa. Se forem mais que os fixos, o jogador compra o resto (ponha o Servidor à venda).")
 	var info := UIStyle.make_label(
-		"Origem e destino de cada pacote são sorteados a cada transmissão (PC → PC, PC → servidor, servidor → PC) e o jogador não sabe quais serão. Cada computador e servidor envia pelo menos 1 pacote. Servidores não ficam no mapa: o jogador compra na Loja.", 11, UIStyle.TEXT_DIM)
+		"Origem e destino de cada pacote são sorteados a cada transmissão (PC → PC, PC → servidor, servidor → PC) e o jogador não sabe quais serão. Cada computador e servidor envia pelo menos 1 pacote. Servidores podem ser fixos (Colocar > Servidor) ou comprados pelo jogador.", 11, UIStyle.TEXT_DIM)
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_objective_box.add_child(info)
 	_packets_hint = UIStyle.make_label("", 12, UIStyle.WARNING)
@@ -461,9 +499,10 @@ func _build_objective() -> void:
 func _update_packets_hint() -> void:
 	if _packets_hint == null:
 		return
-	var senders: int = data.dispositivos.filter(func(d): return d.tipo == "computador").size() + data.servidores_minimos
+	var fixed_servers: int = data.dispositivos.filter(func(d): return d.tipo == "servidor").size()
+	var senders: int = data.dispositivos.filter(func(d): return d.tipo == "computador").size() + maxi(fixed_servers, data.servidores_minimos)
 	var ok: bool = data.quantidade_pacotes >= senders
-	_packets_hint.text = "Mínimo: %d (computadores + servidores obrigatórios)%s" % [senders, "" if ok else ". A quantidade atual está abaixo!"]
+	_packets_hint.text = "Mínimo: %d (computadores + servidores)%s" % [senders, "" if ok else ". A quantidade atual está abaixo!"]
 	_packets_hint.add_theme_color_override("font_color", UIStyle.TEXT_DIM if ok else UIStyle.DANGER)
 
 
@@ -490,7 +529,7 @@ func _build_shop() -> void:
 	_clear(_shop_box)
 	_section(_shop_box, "Itens à venda e preços desta fase")
 	_shop_box.add_child(UIStyle.make_label(
-		"Nenhum marcado = tudo que estiver apresentado ou desbloqueado (aba Geral) fica à venda.\nMarque só alguns para limitar. O preço padrão vem de levels/catalogo.json e só\nmuda lá; marque \"Preço da fase\" para usar outro valor só nesta fase.", 11, UIStyle.TEXT_DIM))
+		"Nenhum marcado = tudo que estiver apresentado ou desbloqueado\n(aba Geral) fica à venda. Marque só alguns para limitar.\nO preço padrão vem de levels/catalogo.json e só muda lá;\nmarque \"Preço da fase\" para usar outro valor só nesta fase.", 11, UIStyle.TEXT_DIM))
 	var grid := _grid(_shop_box, 4)
 	for header in ["À venda", "Padrão", "Preço da fase", ""]:
 		grid.add_child(UIStyle.make_label(header, 12, UIStyle.ACCENT))
@@ -511,9 +550,27 @@ func _build_shop() -> void:
 			_set_dirty())
 		grid.add_child(sale)
 		_add_price_cells(grid, item.id, int(item.preco))
-	grid.add_child(UIStyle.make_label("Cabo Ethernet (por metro)", 13))
+	grid.add_child(UIStyle.make_label("Cabo Ethernet (/m)", 13))
 	_add_price_cells(grid, Catalog.CABLE_PRICE_KEY, Catalog.cable_price_per_meter())
-	var wall_label := UIStyle.make_label("Adicional: cabo em parede (por metro)", 13)
+	# Fibra óptica: mais cara por metro, mas os pacotes passam mais rápido.
+	var fiber := CheckBox.new()
+	fiber.text = "Fibra óptica (/m)"
+	fiber.tooltip_text = "Tem custo inicial por cabo, metro mais barato, e o pacote leva só %d%% do atraso do cabo Ethernet." % roundi(Catalog.fiber_latency_factor() * 100)
+	fiber.button_pressed = Catalog.CABLE_FIBER_SHOP_ID in data.loja
+	fiber.toggled.connect(func(on):
+		if on and Catalog.CABLE_FIBER_SHOP_ID not in data.loja:
+			data.loja.append(Catalog.CABLE_FIBER_SHOP_ID)
+		elif not on:
+			data.loja.erase(Catalog.CABLE_FIBER_SHOP_ID)
+		_set_dirty())
+	grid.add_child(fiber)
+	_add_price_cells(grid, Catalog.CABLE_FIBER_PRICE_KEY, Catalog.fiber_price_per_meter())
+	var fiber_initial := UIStyle.make_label("Fibra: custo por cabo", 13)
+	fiber_initial.tooltip_text = "Valor fixo cobrado em cada cabo de fibra (instalação), além dos metros."
+	fiber_initial.mouse_filter = Control.MOUSE_FILTER_PASS
+	grid.add_child(fiber_initial)
+	_add_price_cells(grid, Catalog.CABLE_FIBER_INITIAL_KEY, Catalog.fiber_initial_price())
+	var wall_label := UIStyle.make_label("Cabo em parede (+/m)", 13)
 	wall_label.tooltip_text = "Cobrado a mais por metro de cabo que atravessa ou corre por dentro de uma parede (no mínimo 1 m por travessia)."
 	wall_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	grid.add_child(wall_label)
@@ -524,7 +581,7 @@ func _add_price_cells(grid: GridContainer, key: String, default_price: int) -> v
 	grid.add_child(UIStyle.make_label(Catalog.money(default_price), 13, UIStyle.TEXT_DIM))
 	var custom := CheckBox.new()
 	custom.button_pressed = data.precos.has(key)
-	var spin := _spin(data.precos.get(key, default_price), 0, 1000000, 5, func(v):
+	var spin := _spin(data.precos.get(key, default_price), 0, 1000000, 1, func(v):
 		if data.precos.has(key):
 			data.precos[key] = int(v))
 	spin.editable = custom.button_pressed
@@ -613,7 +670,16 @@ func _param_control(def: Dictionary, values: Dictionary) -> Control:
 
 # ---------------------------------------------------------------- mapa e dispositivos
 
+## Metros por quadrado da fase em edição.
+func _meters_per_cell() -> float:
+	if data.get("distancias_grandes", false):
+		return float(data.get("metros_por_quadrado", LevelData.BIG_DISTANCE_METERS))
+	return Catalog.meters_per_cell()
+
+
 func _refresh_map() -> void:
+	_map.meters_per_cell = _meters_per_cell()
+	_map.device_scale = LevelData.BIG_DEVICE_SCALE if data.get("distancias_grandes", false) else 1.0
 	_map.set_level(data.dispositivos, data.obstaculos, Vector2i(data.tamanho[0], data.tamanho[1]))
 	_width_spin.set_value_no_signal(data.tamanho[0])
 	_height_spin.set_value_no_signal(data.tamanho[1])
@@ -754,7 +820,7 @@ func _rebuild_device_panel() -> void:
 func _build_obstacle_panel(index: int) -> void:
 	var o: Dictionary = data.obstaculos[index]
 	if o.has("de"):
-		var length := Vector2(float(o.de[0]), float(o.de[1])).distance_to(Vector2(float(o.ate[0]), float(o.ate[1]))) * Catalog.meters_per_cell()
+		var length := Vector2(float(o.de[0]), float(o.de[1])).distance_to(Vector2(float(o.ate[0]), float(o.ate[1]))) * _meters_per_cell()
 		_device_box.add_child(UIStyle.make_label("Parede de (%s, %s) a (%s, %s), %.1f m" % [o.de[0], o.de[1], o.ate[0], o.ate[1], length], 13, UIStyle.ACCENT))
 		_device_box.add_child(UIStyle.make_label("Espessura (m)", 12, UIStyle.TEXT_DIM))
 		_device_box.add_child(_spin(float(o.espessura), MapGeometry.MIN_WALL_THICKNESS_M, MapGeometry.MAX_WALL_THICKNESS_M, 0.1, func(v):
@@ -915,12 +981,14 @@ func _normalize(raw: Dictionary, path: String) -> Dictionary:
 				"tamanho": [LevelEditorMap.json_number(float(o.tamanho[0])), LevelEditorMap.json_number(float(o.tamanho[1]))] })
 	d.obstaculos = walls
 	d.servidores_minimos = d.get("servidores_minimos", 0)
+	if d.get("distancias_grandes", false):
+		d.distancias_grandes = true
+		d.metros_por_quadrado = LevelEditorMap.json_number(float(d.get("metros_por_quadrado", LevelData.BIG_DISTANCE_METERS)))
+	else:
+		d.erase("distancias_grandes")
+		d.erase("metros_por_quadrado")
 	var devices := []
-	var fixed_servers := 0
 	for dev in d.get("dispositivos", []):
-		if dev.get("tipo") == "servidor":
-			fixed_servers += 1
-			continue
 		var p: Array = dev.get("posicao", [1, 1])
 		dev.posicao = [LevelEditorMap.json_number(float(p[0])), LevelEditorMap.json_number(float(p[1]))]
 		if dev.has("portas"):
@@ -930,13 +998,6 @@ func _normalize(raw: Dictionary, path: String) -> Dictionary:
 		dev.nome = str(dev.get("nome", dev.get("id", "")))
 		devices.append(dev)
 	d.dispositivos = devices
-	if fixed_servers > 0:
-		# Formato antigo: servidores fixos no mapa. Agora o jogador compra.
-		if not d.loja.any(func(id): return Catalog.get_item(id).get("tipo", "") == "servidor"):
-			d.loja.append("servidor_basico")
-		d.servidores_minimos = maxi(d.servidores_minimos, fixed_servers)
-		_msg("Esta fase tinha %d servidor(es) fixo(s) no mapa. Agora servidores são comprados: coloquei o Servidor à venda e \"Servidores obrigatórios\" = %d. Reveja orçamento e metas e salve." % [
-			fixed_servers, d.servidores_minimos], UIStyle.WARNING)
 	if d.has("pacotes"):
 		# Formato antigo (origem/destino fixos): vira só a quantidade.
 		var old_total := 0
@@ -979,8 +1040,9 @@ func _validate() -> Dictionary:
 	elif _file_name.text.strip_edges() in NOT_LEVELS:
 		errors.append("Esse nome de arquivo é reservado.")
 	var released: Array = data.desbloqueados + data.introduz
-	if data.servidores_minimos == 0 and "servidor" in released and _type_on_sale("servidor"):
-		warnings.append("Há servidor à venda mas \"Servidores obrigatórios\" é 0: o jogador pode simplesmente não comprar.")
+	var fixed_count: int = data.dispositivos.filter(func(d): return d.tipo == "servidor").size()
+	if data.servidores_minimos <= fixed_count and "servidor" in released and _type_on_sale("servidor"):
+		warnings.append("Há servidor à venda, mas \"Servidores obrigatórios\" não pede nenhum além dos fixos: o jogador pode simplesmente não comprar.")
 	if data.objetivo.length() > OBJECTIVE_SOFT_LIMIT:
 		warnings.append("O objetivo tem %d caracteres; no jogo cabem cerca de %d (4 linhas) e o resto fica cortado." % [
 			data.objetivo.length(), OBJECTIVE_SOFT_LIMIT])
@@ -991,6 +1053,8 @@ func _validate() -> Dictionary:
 		ips[d.ip] = d.nome
 	# Itens à venda cujo tipo o jogador ainda não conheceu aparecem como "Em breve".
 	for item_id in data.loja:
+		if item_id == Catalog.CABLE_FIBER_SHOP_ID:
+			continue
 		var type: String = Catalog.get_item(item_id).get("tipo", "")
 		if type not in released:
 			warnings.append("%s está à venda, mas o tipo '%s' não está apresentado nem desbloqueado (aba Geral). No jogo ele ficaria \"Em breve\"." % [item_id, type])

@@ -75,8 +75,13 @@ var wifi_range_multiplier := 1.0:
 			_wireless_layer.queue_redraw()
 var _purchase_counter := 0
 var _name_counters := {}
+## Tipo de cabo usado nos fios novos (escolhido na Loja).
+var cable_type := Catalog.CABLE_ETHERNET
 ## Parede sob o mouse (para mostrar o selo "FIXO"); -1 = nenhuma.
 var _hovered_obstacle := -1
+## Durante import_network: não escreve no log a cada compra.
+var _quiet := false
+var _clear_button: Button
 ## Câmera: zoom sobre o enquadramento inicial e deslocamento em pixels.
 var _zoom := 1.0
 var _pan := Vector2.ZERO
@@ -141,6 +146,13 @@ func _ready() -> void:
 	_snap_button.focus_mode = Control.FOCUS_NONE
 	_snap_button.toggled.connect(func(on): snap_enabled = on)
 	add_child(_snap_button)
+	_clear_button = Button.new()
+	_clear_button.text = "Limpar rede"
+	_clear_button.tooltip_text = "Devolve todos os equipamentos comprados e todos os cabos (o dinheiro volta)."
+	UIStyle.apply_button(_clear_button, UIStyle.ACCENT_SOFT, 12)
+	_clear_button.focus_mode = Control.FOCUS_NONE
+	_clear_button.pressed.connect(_on_clear_pressed)
+	add_child(_clear_button)
 
 
 func _add_layer(layer_name: String) -> Node2D:
@@ -188,6 +200,9 @@ func _fit_board() -> void:
 		# Canto de baixo: o tabuleiro tem uma faixa livre embaixo (nomes dos equipamentos).
 		_snap_button.size = _snap_button.get_combined_minimum_size()
 		_snap_button.position = Vector2(6, size.y - _snap_button.size.y - 6)
+	if _clear_button and _snap_button:
+		_clear_button.size = _clear_button.get_combined_minimum_size()
+		_clear_button.position = Vector2(_snap_button.position.x + _snap_button.size.x + 6, _snap_button.position.y)
 
 
 ## Não deixa a câmera perder o tabuleiro de vista.
@@ -210,7 +225,8 @@ func get_zoom() -> float:
 ## Zoom mantendo fixo o ponto do mapa sob `anchor` (pixels locais do painel).
 func zoom_at(anchor: Vector2, factor: float) -> void:
 	var board_point := _to_board(anchor)
-	_zoom = clampf(_zoom * factor, MIN_ZOOM, MAX_ZOOM)
+	# Equipamentos menores (distâncias grandes) permitem aproximar mais.
+	_zoom = clampf(_zoom * factor, MIN_ZOOM, MAX_ZOOM / device_scale())
 	_fit_board()
 	_pan += anchor - (_board.position + board_point * _board.scale)
 	_fit_board()
@@ -246,12 +262,16 @@ func path_blocked(path: Array) -> bool:
 	return MapGeometry.path_blocked(path.map(func(p): return board_to_cell(p)), _obstacles())
 
 
-## Custo de um caminho de cabo: { "meters", "wall_m", "cost" }.
-func path_cost(path: Array) -> Dictionary:
-	var meters := Cable.meters_for_path(path, GRID_SIZE)
-	var wall := MapGeometry.wall_meters(path.map(func(p): return board_to_cell(p)), _obstacles())
+## Custo de um caminho de cabo do tipo indicado (padrão: o tipo escolhido na Loja):
+## { "meters", "wall_m", "cost" }. initial = custo fixo do cabo (-1 = o do tipo nesta
+## fase; passe o do cabo existente ao continuar um fio, para não cobrar de novo).
+func path_cost(path: Array, type := "", initial := -1) -> Dictionary:
+	var meters := Cable.meters_for_path(path, GRID_SIZE, _meters_per_cell())
+	var wall := MapGeometry.wall_meters(path.map(func(p): return board_to_cell(p)), _obstacles(), _meters_per_cell())
+	var kind := type if type != "" else cable_type
+	var fixed := initial if initial >= 0 else _level.cable_initial(kind)
 	return { "meters": meters, "wall_m": wall,
-		"cost": meters * _level.cable_price_per_meter() + wall * _level.cable_wall_price_per_meter() }
+		"cost": fixed + meters * _level.cable_price(kind) + wall * _level.cable_wall_price_per_meter() }
 
 
 # ---------------------------------------------------------------- consultas
@@ -332,7 +352,17 @@ func get_wireless_links() -> Array:
 
 
 func wifi_range_px(router: Device) -> float:
-	return router.wifi_range_m * wifi_range_multiplier / Catalog.meters_per_cell() * GRID_SIZE
+	return router.wifi_range_m * wifi_range_multiplier / _meters_per_cell() * GRID_SIZE
+
+
+## Metros por quadrado nesta fase (maior em "distâncias grandes").
+func _meters_per_cell() -> float:
+	return _level.meters_per_cell if _level else 1.0
+
+
+## Tamanho dos equipamentos nesta fase (menor em "distâncias grandes").
+func device_scale() -> float:
+	return _level.device_scale if _level else 1.0
 
 
 func _in_wifi_range(router: Device, client: Device) -> bool:
@@ -373,7 +403,8 @@ func place_device(model_id: String, cell: Vector2) -> Device:
 		# Servidores enviam e recebem pacotes, então precisam de um IP na rede da fase.
 		data.ip = _free_server_ip()
 	var device := _spawn_device(data, cell)
-	message.emit("%s (%s) comprado por %s." % [device.display_name, item.detalhe, Catalog.money(price)], ControlPanelLog.Kind.INFO)
+	if not _quiet:
+		message.emit("%s (%s) comprado por %s." % [device.display_name, item.detalhe, Catalog.money(price)], ControlPanelLog.Kind.INFO)
 	_network_changed()
 	return device
 
@@ -410,6 +441,7 @@ func remove_device(device: Device) -> void:
 func _spawn_device(data: Dictionary, cell: Vector2) -> Device:
 	var device: Device = DEVICE_SCENES[data.type].instantiate()
 	device.setup(data)
+	device.scale = Vector2.ONE * device_scale()
 	device.position = cell_to_board(Vector2(cell))
 	_devices_layer.add_child(device)
 	return device
@@ -434,7 +466,8 @@ func _cell_problem(cell: Vector2, ignore: Device) -> String:
 		if other == ignore:
 			continue
 		var diff: Vector2 = (other.position / GRID_SIZE - cell).abs()
-		if diff.x < MIN_CELL_DISTANCE and diff.y < MIN_CELL_DISTANCE:
+		var min_distance := MIN_CELL_DISTANCE * device_scale()
+		if diff.x < min_distance and diff.y < min_distance:
 			return "Muito perto de %s: deixe um espaço entre os dispositivos para os cabos e os nomes ficarem visíveis." % other.display_name
 	return ""
 
@@ -477,9 +510,14 @@ func try_connect(a: Device, b: Device, bends: Array[Vector2] = []) -> bool:
 	return true
 
 
-func _new_cable() -> Cable:
+func _new_cable(type := "") -> Cable:
 	var cable: Cable = CABLE_SCENE.instantiate()
-	cable.price_per_meter = _level.cable_price_per_meter()
+	cable.cable_type = type if type != "" else cable_type
+	cable.price_per_meter = _level.cable_price(cable.cable_type)
+	cable.initial_cost = _level.cable_initial(cable.cable_type)
+	cable.meters_per_cell = _meters_per_cell()
+	cable.width_scale = device_scale()
+	cable.latency_factor = Catalog.fiber_latency_factor() if cable.cable_type == Catalog.CABLE_FIBER else 1.0
 	cable.wall_price_per_meter = _level.cable_wall_price_per_meter()
 	cable.obstacles = _obstacles()
 	# Fica abaixo da linha de prévia e do rótulo de metragem.
@@ -510,7 +548,7 @@ func try_extend(base: Cable, device: Device, bends: Array[Vector2] = []) -> bool
 	var full: Array[Vector2] = base.path.duplicate()
 	full.append_array(bends)
 	full.append(device.position)
-	var extra: int = path_cost(full).cost - base.cost()
+	var extra: int = path_cost(full, base.cable_type, base.initial_cost).cost - base.cost()
 	if extra > remaining_budget():
 		message.emit("Saldo insuficiente: completar o fio custa mais %s e restam %s." % [Catalog.money(extra), Catalog.money(remaining_budget())], ControlPanelLog.Kind.ERROR)
 		return false
@@ -535,13 +573,18 @@ func remove_cable_segment(cable: Cable, segment: int) -> void:
 	var left: Array[Vector2] = cable.path.slice(0, segment + 1)
 	var right: Array[Vector2] = cable.path.slice(segment + 1)
 	var old_cost := cable.cost()
+	var type := cable.cable_type
+	var initial := cable.initial_cost
 	var a := cable.device_a
 	var b := cable.device_b
 	var pieces_cost := 0
 	_destroy_cable(cable)
 	for piece in [[left, a, null], [right, null, b]]:
 		if piece[0].size() >= 2:
-			var c := _new_cable()
+			var c := _new_cable(type)
+			# O custo inicial fica só no primeiro pedaço que sobrar.
+			c.initial_cost = initial
+			initial = 0
 			c.setup_path(piece[0], piece[1], piece[2])
 			pieces_cost += c.cost()
 	message.emit("Trecho removido: %s devolvidos. Clique na ponta solta (anel amarelo) para continuar o fio." % Catalog.money(old_cost - pieces_cost), ControlPanelLog.Kind.INFO)
@@ -601,7 +644,7 @@ func _add_bend(cell: Vector2) -> void:
 		return
 	var path := _pending_path()
 	path.append(point)
-	var extra: int = path_cost(path).cost - (_pending_base.cost() if _pending_base else 0)
+	var extra: int = path_cost(path, _pending_type(), _pending_initial()).cost - (_pending_base.cost() if _pending_base else 0)
 	if extra > remaining_budget():
 		message.emit("Saldo insuficiente: esse trecho custa %s e restam %s." % [Catalog.money(extra), Catalog.money(remaining_budget())], ControlPanelLog.Kind.ERROR)
 		return
@@ -612,6 +655,16 @@ func _add_bend(cell: Vector2) -> void:
 		_pending_base.setup_path(path, _pending_device, null)
 	_network_changed()
 	_update_preview()
+
+
+## Custo fixo do fio em construção: o do fio sendo continuado, ou -1 (o do tipo).
+func _pending_initial() -> int:
+	return _pending_base.initial_cost if _pending_base else -1
+
+
+## Tipo do fio em construção: o do fio que está sendo continuado, ou o escolhido na Loja.
+func _pending_type() -> String:
+	return _pending_base.cable_type if _pending_base else cable_type
 
 
 ## Caminho já colocado do fio em construção (do começo até a ponta solta).
@@ -667,7 +720,8 @@ func _update_preview() -> void:
 	var pts: Array[Vector2] = [_pending_last_point(), _preview_end()]
 	_preview_line.points = PackedVector2Array(pts)
 	var blocked := path_blocked([pts[pts.size() - 2], pts[pts.size() - 1]])
-	_preview_line.default_color = Color(UIStyle.DANGER if blocked else UIStyle.ACCENT, 0.6)
+	var line_color := UIStyle.FIBER if _pending_type() == Catalog.CABLE_FIBER else UIStyle.ACCENT
+	_preview_line.default_color = Color(UIStyle.DANGER if blocked else line_color, 0.6)
 	_preview_label.queue_redraw()
 
 
@@ -675,7 +729,7 @@ func _update_preview() -> void:
 func _preview_stats() -> Dictionary:
 	var pts := _pending_path()
 	pts.append(_preview_end())
-	var info := path_cost(pts)
+	var info := path_cost(pts, _pending_type(), _pending_initial())
 	var extra: int = info.cost
 	if _pending_base:
 		extra -= _pending_base.cost()
@@ -688,9 +742,10 @@ func _draw_preview_label() -> void:
 		return
 	var stats := _preview_stats()
 	var wall_text := " (%d m em parede)" % stats.wall_m if stats.wall_m > 0 else ""
-	var text := "%d m%s · %s" % [stats.meters, wall_text, Catalog.money(stats.extra)]
+	var kind := " fibra" if _pending_type() == Catalog.CABLE_FIBER else ""
+	var text := "%d m%s%s · %s" % [stats.meters, kind, wall_text, Catalog.money(stats.extra)]
 	if _pending_base:
-		text = "%d m%s · +%s" % [stats.meters, wall_text, Catalog.money(stats.extra)]
+		text = "%d m%s%s · +%s" % [stats.meters, kind, wall_text, Catalog.money(stats.extra)]
 	var bad: bool = stats.blocked or stats.extra > remaining_budget()
 	var font := ThemeDB.fallback_font
 	var text_size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13)
@@ -1039,3 +1094,110 @@ func _cable_at(global_point: Vector2) -> Cable:
 		if cable.is_near(local):
 			return cable
 	return null
+
+
+# ---------------------------------------------------------------- guardar e restaurar
+
+## Rede montada pelo jogador, para guardar e restaurar depois (posições em células):
+## { "equipamentos": [{ "id", "modelo", "posicao" }],
+##   "cabos": [{ "tipo", "caminho": [[x, y], ...], "de": id ou "", "ate": id ou "" }] }
+func export_network() -> Dictionary:
+	var devices := []
+	for device in get_devices():
+		if device.fixed or device.model_id == "":
+			continue
+		var cell := board_to_cell(device.position)
+		devices.append({ "id": device.device_id, "modelo": device.model_id, "posicao": [cell.x, cell.y] })
+	var cables := []
+	for cable in get_cables():
+		var points := []
+		for p in cable.path:
+			var cell := board_to_cell(p)
+			points.append([cell.x, cell.y])
+		cables.append({
+			"tipo": cable.cable_type,
+			"custo_inicial": cable.initial_cost,
+			"caminho": points,
+			"de": cable.device_a.device_id if cable.device_a else "",
+			"ate": cable.device_b.device_id if cable.device_b else "",
+		})
+	return { "equipamentos": devices, "cabos": cables }
+
+
+## Restaura uma rede guardada por export_network. O que não couber mais (posição
+## inválida, sem porta, sem saldo, bloco no caminho) é ignorado.
+## Devolve { "devices", "cables", "skipped" }.
+func import_network(data: Dictionary) -> Dictionary:
+	var result := { "devices": 0, "cables": 0, "skipped": 0 }
+	var by_old_id := {}
+	_quiet = true
+	for d in data.get("equipamentos", []):
+		var pos: Array = d.get("posicao", [0, 0])
+		var device := place_device(str(d.get("modelo", "")), Vector2(float(pos[0]), float(pos[1])))
+		if device:
+			by_old_id[str(d.get("id", ""))] = device
+			result.devices += 1
+		else:
+			result.skipped += 1
+	for c in data.get("cabos", []):
+		var a := _restored_device(str(c.get("de", "")), by_old_id)
+		var b := _restored_device(str(c.get("ate", "")), by_old_id)
+		var path: Array[Vector2] = []
+		for p in c.get("caminho", []):
+			path.append(cell_to_board(Vector2(float(p[0]), float(p[1]))))
+		var type := str(c.get("tipo", Catalog.CABLE_ETHERNET))
+		if type == Catalog.CABLE_FIBER and not _level.sells_fiber():
+			type = Catalog.CABLE_ETHERNET
+		if a:
+			path[0] = a.position
+		if b:
+			path[path.size() - 1] = b.position
+		var ok := path.size() >= 2 and not path_blocked(path)
+		ok = ok and (a == null or a.has_free_port()) and (b == null or b.has_free_port())
+		ok = ok and (a == null or b == null or not get_cables().any(func(x): return x.connects(a, b)))
+		var initial := mini(int(c.get("custo_inicial", _level.cable_initial(type))), _level.cable_initial(type))
+		ok = ok and path_cost(path, type, initial).cost <= remaining_budget()
+		if not ok:
+			result.skipped += 1
+			continue
+		var restored := _new_cable(type)
+		restored.initial_cost = initial
+		restored.setup_path(path, a, b)
+		result.cables += 1
+	_quiet = false
+	_network_changed()
+	return result
+
+
+## Dispositivo de um cabo guardado: fixo da fase (mesmo id) ou comprado (id novo).
+func _restored_device(id: String, by_old_id: Dictionary) -> Device:
+	if id == "":
+		return null
+	if by_old_id.has(id):
+		return by_old_id[id]
+	var fixed_device := get_device_by_id(id)
+	return fixed_device if fixed_device and fixed_device.fixed else null
+
+
+## Devolve tudo que o jogador comprou e todos os cabos.
+func clear_network() -> void:
+	_cancel_selection()
+	_quiet = true
+	for cable in get_cables():
+		_destroy_cable(cable)
+	for device in get_devices():
+		if not device.fixed:
+			if device == _hovered_device:
+				_hovered_device = null
+			_devices_layer.remove_child(device)
+			device.queue_free()
+	_quiet = false
+	_network_changed()
+
+
+func _on_clear_pressed() -> void:
+	if not editing_enabled:
+		message.emit("Aguarde: a rede não pode ser alterada agora.", ControlPanelLog.Kind.WARNING)
+		return
+	clear_network()
+	message.emit("Rede limpa: todos os equipamentos e cabos foram devolvidos.", ControlPanelLog.Kind.INFO)

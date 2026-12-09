@@ -1,22 +1,43 @@
 @tool
 class_name LogoIcon
 extends Control
+## Logo do Packet Rush: um switch no centro ligado a quatro quadradinhos.
+## Animado, um pacote sai do centro rumo a um canto sorteado, entra no quadradinho e
+## some; depois de uma pausa sai de novo do centro rumo a outro canto.
 
 @export var color := UIStyle.ACCENT
 @export var animated := true
 
-var _time := 0.0
+## Duração (s) de cada etapa: ir até o canto, sumir dentro do quadrado e esperar.
+const TRAVEL_SECONDS := 0.9
+const VANISH_SECONDS := 0.35
+const PAUSE_SECONDS := 0.45
+
+var _rng := RandomNumberGenerator.new()
+var _target := 0
+var _stage := 0
+var _stage_time := 0.0
 
 
 func _ready() -> void:
 	if custom_minimum_size == Vector2.ZERO:
 		custom_minimum_size = Vector2(72, 72)
+	_rng.randomize()
+	_target = _rng.randi_range(0, 3)
 
 
 func _process(delta: float) -> void:
-	if animated:
-		_time += delta
-		queue_redraw()
+	if not animated:
+		return
+	_stage_time += delta
+	var durations := [TRAVEL_SECONDS, VANISH_SECONDS, PAUSE_SECONDS]
+	if _stage_time >= durations[_stage]:
+		_stage_time = 0.0
+		_stage = (_stage + 1) % 3
+		if _stage == 0:
+			# Próximo canto sorteado, nunca o mesmo duas vezes seguidas.
+			_target = (_target + _rng.randi_range(1, 3)) % 4
+	queue_redraw()
 
 
 func _draw() -> void:
@@ -30,8 +51,17 @@ func _draw() -> void:
 		draw_rect(Rect2(p - Vector2(node, node) / 2.0, Vector2(node, node)), color)
 	draw_rect(Rect2(c - Vector2(node, node) * 0.65, Vector2(node, node) * 1.3), Color.WHITE)
 	draw_rect(Rect2(c - Vector2(node, node) * 0.65, Vector2(node, node) * 1.3), color, false, 2.0)
-	if animated:
-		var step := fmod(_time * 1.2, 4.0)
-		var target: Vector2 = corners[int(step)]
-		var t := step - floorf(step)
-		draw_circle(c.lerp(target, t), node * 0.35, UIStyle.PACKET)
+	if not animated:
+		return
+	var target: Vector2 = corners[_target]
+	var radius := node * 0.35
+	match _stage:
+		0:
+			# Viajando pelo fio, com aceleração suave.
+			var t := ease(_stage_time / TRAVEL_SECONDS, -1.8)
+			draw_circle(c.lerp(target, t), radius, UIStyle.PACKET)
+		1:
+			# Entrando no quadradinho: encolhe até sumir e o quadrado acende.
+			var t := _stage_time / VANISH_SECONDS
+			draw_rect(Rect2(target - Vector2(node, node) / 2.0, Vector2(node, node)), Color(UIStyle.PACKET, 0.6 * (1.0 - t)))
+			draw_circle(target, radius * (1.0 - t), UIStyle.PACKET)
