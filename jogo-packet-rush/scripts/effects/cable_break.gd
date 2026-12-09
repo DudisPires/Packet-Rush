@@ -26,6 +26,8 @@ func get_param_defs() -> Array:
 			"ajuda": "O cabo rompe antes desse pacote sair." },
 		{ "chave": "duracao_pacotes", "rotulo": "Fica rompido por quantos pacotes", "tipo": "int", "padrao": 0, "min": 0, "max": 500, "passo": 1,
 			"ajuda": "0 = até o fim da transmissão." },
+		{ "chave": "apenas_infraestrutura", "rotulo": "Só cabos entre switches e roteadores", "tipo": "bool", "padrao": false,
+			"ajuda": "Marcado: rompe só cabos entre switches e roteadores, nunca o de um computador ou servidor (que têm 1 porta e não teriam caminho alternativo). Se a rede não tiver nenhum desses cabos, sorteia entre todos." },
 	]
 
 
@@ -37,7 +39,7 @@ func before_packet(ctx: EffectContext, packet_number: int) -> void:
 	if _cable == null and packet_number == param("pacote_inicio"):
 		if not roll(ctx, param("chance")):
 			return
-		_cable = ctx.pick_cable()
+		_cable = ctx.pick_cable(param("apenas_infraestrutura"))
 		if _cable == null:
 			return
 		ctx.cut_cable(_cable, "rompido")
