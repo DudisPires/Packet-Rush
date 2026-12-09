@@ -1,7 +1,7 @@
 class_name Glossary
 extends RefCounted
 
-const ENABLED := false
+const ENABLED := true
 
 const DATA_PATH := "res://levels/glossario.json"
 const BOOK_ICON := "res://assets/icons/book.svg"
