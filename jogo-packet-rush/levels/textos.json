@@ -1,7 +1,7 @@
 {
 	"boas_vindas": {
 		"titulo": "Bem-vindo ao Packet Rush!",
-		"texto": "Você acaba de ser contratado como [b]administrador de redes[/b]. Sua missão é montar redes de computadores para que os [g=pacote]pacotes[/g] de dados cheguem ao destino certo, rápido e sem se perder.\n\nEm cada fase você vai:\n[b]1.[/b] Arrastar os dispositivos do painel [b]Dispositivos[/b] para a área da rede.\n[b]2.[/b] Ligar os dispositivos com cabos: clique em um e depois em outro.\n[b]3.[/b] Clicar em [b]Iniciar Transmissão[/b] e acompanhar os pacotes pela rede.\n\nSe algo der errado, o [b]Painel de Controle[/b] explica o motivo. E lembre: quanto menos cabos você usar, mais estrelas ganha!"
+		"texto": "Você acaba de ser contratado como [b]administrador de redes[/b]. Sua missão é montar a infraestrutura de rede para que os [g=pacote]pacotes[/g] de dados cheguem ao destino certo, rápido e sem se perder, [b]gastando o mínimo possível[/b].\n\nEm cada fase você vai:\n[b]1.[/b] Comprar equipamentos na [b]Loja[/b] e arrastá-los para a área da rede.\n[b]2.[/b] Ligar os dispositivos com cabos: clique em um e depois em outro. O cabo é cobrado por metro.\n[b]3.[/b] Clicar em [b]Iniciar Transmissão[/b] e acompanhar os pacotes pela rede.\n\nCada fase tem um [b]orçamento[/b]. Se algo der errado, o [b]Painel de Controle[/b] explica o motivo. E lembre: quanto menos você gastar, mais estrelas ganha!"
 	},
 	"dispositivos": {
 		"computador": {
@@ -10,15 +10,15 @@
 		},
 		"switch": {
 			"titulo": "Switch",
-			"texto": "O switch é o ponto de encontro da [g=rede_local]rede local[/g]. Ele tem [b]várias portas[/b] e liga muitos dispositivos ao mesmo tempo.\n\nQuando um pacote chega, o switch olha o destino e o [b]encaminha só pela porta certa[/b]. Mas atenção: o switch só entrega pacotes dentro da mesma [g=sub_rede]sub-rede[/g] (IPs com o mesmo começo, ex.: 192.168.1.x).\n\nCada switch no caminho adiciona um pequeno atraso ([g=latencia]latência[/g])."
+			"texto": "O switch é o ponto de encontro da [g=rede_local]rede local[/g]. Ele tem [b]várias portas[/b] e liga muitos dispositivos ao mesmo tempo.\n\nQuando um pacote chega, o switch olha o destino e o [b]encaminha só pela porta certa[/b]. Mas atenção: o switch só entrega pacotes dentro da mesma [g=sub_rede]sub-rede[/g] (IPs com o mesmo começo, ex.: 192.168.1.x).\n\nNa Loja há modelos de [b]4 e 8 portas[/b]: quanto mais portas, mais caro. Cada switch no caminho adiciona um pequeno atraso ([g=latencia]latência[/g])."
 		},
 		"servidor": {
 			"titulo": "Servidor",
-			"texto": "O servidor é um computador dedicado a [b]oferecer serviços[/b] para os outros: guardar arquivos, hospedar sites, jogos online...\n\nPor isso ele costuma ser o [g=origem_destino]destino[/g] de muitos pacotes. Assim como o computador, ele tem um endereço IP, [b]1 porta de rede[/b] e não repassa pacotes de outros."
+			"texto": "O servidor é um computador dedicado a [b]oferecer serviços[/b] para os outros: guardar arquivos, hospedar sites, jogos online...\n\nEle recebe pacotes dos computadores e também [b]envia[/b] dados para eles. Assim como o computador, tem um endereço IP, [b]1 porta de rede[/b] e não repassa pacotes de outros.\n\nServidores são [b]caros[/b]: você compra na Loja e escolhe onde instalar."
 		},
 		"roteador": {
 			"titulo": "Roteador",
-			"texto": "O roteador liga [g=sub_rede]redes diferentes[/g] entre si (ex.: 192.168.1.x com 192.168.2.x). É ele que permite que um pacote saia da sua rede local e chegue a outra rede, como a internet.\n\nPassar por um roteador adiciona mais [g=latencia]latência[/g] do que passar por um switch."
+			"texto": "O roteador transmite [b]Wi-Fi[/b]: todo computador dentro do [b]raio de alcance[/b] se conecta sem cabo. O próprio roteador precisa de um cabo até o resto da rede.\n\nEle também liga [g=sub_rede]redes diferentes[/g] entre si (ex.: 192.168.1.x com 192.168.2.x), permitindo que um pacote saia da sua rede local e chegue a outra, como a internet.\n\nPassar por um roteador adiciona mais [g=latencia]latência[/g] do que passar por um switch, e o Wi-Fi é um pouco mais lento que o cabo."
 		}
 	}
 }

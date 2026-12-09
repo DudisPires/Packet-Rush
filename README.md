@@ -14,18 +14,31 @@ de pacotes na prática, e não com perguntas teóricas.
 
 ## Como jogar
 
-Em cada fase você recebe um objetivo de transmissão e um estoque de dispositivos.
+Em cada fase os computadores e servidores já estão no mapa, e você recebe um objetivo
+de transmissão e um **orçamento**. O desafio é conectar tudo gastando o mínimo possível.
 
-1. **Monte a rede:** arraste os dispositivos do painel **Dispositivos** (à esquerda) para
-   o grid. Itens marcados como **Obrigatório** precisam estar na rede.
-2. **Ligue os cabos:** clique em um dispositivo e depois em outro. Cada dispositivo tem
-   um número limitado de portas (um computador tem só uma!).
-3. **Transmita:** clique em **Iniciar Transmissão** e acompanhe os pacotes percorrendo
-   os cabos. O **Status da Rede** mostra pacotes enviados, latência média e perdas.
-4. **Aprenda com os erros:** se algo der errado, o **Painel de Controle** explica o
+1. **Compre equipamentos:** arraste switches, roteadores e **servidores** da **Loja** (à
+   esquerda) para o grid. Cada item tem um preço; servidores são caros, e a fase diz
+   quantos você precisa ter.
+2. **Ligue os cabos:** clique em um dispositivo e depois em outro. Para fazer **curvas**
+   (por exemplo, contornar uma parede), clique em pontos vazios do grid antes de clicar
+   no destino. O cabo é cobrado **por metro** do caminho inteiro (1 quadrado = 1 m).
+   Cada dispositivo tem um número limitado de portas (um computador tem só uma!).
+   Um rótulo junto ao cursor mostra os metros e o preço enquanto você constrói.
+   Cabos podem **atravessar paredes** ou passar por dentro delas, pagando um pouco mais
+   por metro; **blocos** maciços não deixam passar. Paredes grossas também barram o
+   Wi-Fi. Tudo que tem o selo 🔒 **FIXO** faz parte do cenário da fase e não pode ser
+   movido nem removido.
+3. **Use o Wi-Fi:** computadores dentro do círculo de alcance de um roteador se conectam
+   sem cabo. O roteador precisa de um cabo até o resto da rede.
+4. **Transmita:** clique em **Iniciar Transmissão** e acompanhe os pacotes. Você não sabe
+   quem vai falar com quem: cada pacote tem origem e destino sorteados (computador ↔
+   computador, computador → servidor, servidor → computador), então a rede precisa ligar
+   todo mundo. O **Status da Rede** mostra pacotes enviados, latência média e perdas.
+5. **Aprenda com os erros:** se algo der errado, o **Painel de Controle** explica o
    motivo em termos de redes (ex.: "o switch só entrega pacotes dentro da mesma rede").
-5. **Ganhe estrelas:** cumpra o objetivo dentro da latência máxima e das perdas
-   permitidas. Quanto menos cabos usar, mais estrelas (de 1 a 3).
+6. **Ganhe estrelas:** cumpra o objetivo dentro da latência máxima e das perdas
+   permitidas. Quanto menos gastar, mais estrelas (de 1 a 3).
 
 Antes de cada fase uma janela explica um conceito de redes, e cada dispositivo novo é
 apresentado antes de ser desbloqueado. Termos marcados com o ícone de livro 📖 abrem
@@ -35,19 +48,31 @@ o **Glossário** direto na explicação daquele termo.
 
 | Ação | Como fazer |
 | --- | --- |
-| Colocar dispositivo | Arrastar do painel Dispositivos para o grid |
-| Mover dispositivo | Arrastar o dispositivo no grid |
-| Devolver dispositivo ao painel | Clique direito no dispositivo |
+| Comprar equipamento | Arrastar da Loja para o grid |
+| Mover equipamento comprado | Arrastar o equipamento no grid |
+| Devolver equipamento (reembolso total) | Clique direito no equipamento |
 | Criar cabo | Clicar em um dispositivo e depois em outro |
-| Remover cabo | Clique direito no cabo |
+| Fazer curva no cabo | Durante a criação, clicar em pontos vazios do grid |
+| Desfazer o último trecho | Clique direito durante a criação (devolve o dinheiro do trecho) |
+| Parar no meio (fio fica com ponta solta) | `Esc`, ou clicar de novo no dispositivo de origem |
+| Continuar um fio com ponta solta | Clicar no anel amarelo da ponta |
+| Zoom | Roda do mouse (aproxima na direção do cursor) |
+| Mover a câmera | Arrastar um espaço vazio do mapa, ou arrastar com o botão do meio |
+| Voltar à visão inicial | Botão **Ajustar visão** (canto do mapa, aparece com zoom) |
+| Encaixar no grid / posição livre | Botão **Grid** (canto de baixo do mapa): livre = passos de 0,1 m para equipamentos e curvas |
+| Remover um trecho do cabo | Clique direito no trecho (o resto fica com ponta solta) |
+| Remover o cabo inteiro | Shift + clique direito no cabo |
 | Cancelar seleção | `Esc` |
 
 ### Fases atuais
 
-| Fase | Conceito | Dispositivos |
-| --- | --- | --- |
-| 1 - Cabo Direto | O que é uma rede, pacotes, origem e destino | 2 computadores |
-| 2 - Switch | Rede local (LAN), sub-rede | 3 computadores, 1 switch, 1 servidor |
+| Fase | Conceito | No mapa | À venda |
+| --- | --- | --- | --- |
+| 1 - Cabo Direto | O que é uma rede, pacotes, origem e destino | 2 computadores | só cabo |
+| 2 - Switch | Rede local (LAN), portas | 3 computadores | switch de 4 e de 8 portas, servidor (1 obrigatório) |
+
+Os preços ficam em `jogo-packet-rush/levels/catalogo.json` (valores iniciais da proposta
+de jogabilidade, a balancear nos playtests).
 
 ## Como rodar localmente
 
@@ -94,6 +119,18 @@ erros de script no terminal.
 godot --headless --path ./jogo-packet-rush --quit
 godot --headless --path ./jogo-packet-rush res://scenes/level/level.tscn --quit-after 60
 ```
+
+### 5. Criar fases
+
+O projeto tem um **editor de fases** separado do jogo. Nele se define o mapa, o
+orçamento, os objetivos, os preços da fase e os efeitos especiais (ataque DDoS,
+rompimento de cabo, interferência no Wi-Fi), com um botão para testar a fase no jogo.
+
+```bash
+godot --path ./jogo-packet-rush res://tools/level_editor/level_editor.tscn
+```
+
+Detalhes em [ARQUITETURA.md](ARQUITETURA.md#editor-de-fases-toolslevel_editor).
 
 ## Estrutura do projeto
 

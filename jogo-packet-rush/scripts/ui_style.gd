@@ -13,6 +13,8 @@ const SUCCESS := Color("#3ccf6e")
 const DANGER := Color("#ff5a5a")
 const WARNING := Color("#ffc94a")
 const PACKET := Color("#7df9ff")
+const OBSTACLE := Color("#3b4250")
+const OBSTACLE_LINE := Color("#6b7486")
 
 
 static func panel_style(bg: Color = PANEL_BG, border: Color = PANEL_BORDER) -> StyleBoxFlat:

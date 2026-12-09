@@ -1,31 +1,63 @@
 {
-	"nome": "Fase 2 - Switch",
-	"objetivo": "Coloque os três computadores, o switch e o servidor na rede, conecte todos através do switch e envie 5 pacotes para o servidor.",
+	"nome": "Fase 2: Rede LAN",
+	"objetivo": "Monte uma rede local (LAN) com os 3 computadores usando um switch, para que todos troquem pacotes entre si.",
 	"conceitos": [
-		"[g=switch]Switch[/g] (comunicação na mesma rede)",
-		"[g=sub_rede]Sub-rede[/g] e [g=mascara]máscara[/g]",
-		"[g=rede_local]Rede local (LAN)[/g]"
+		"[g=rede_local]Rede local (LAN)[/g]",
+		"[g=switch]Switch[/g]: o centro da LAN",
+		"[g=sub_rede]Mesma sub-rede[/g] (IPs 192.168.1.x)"
 	],
 	"conceito": {
 		"titulo": "Rede local (LAN)",
-		"texto": "Quando vários dispositivos de um mesmo lugar (uma casa, uma sala, um escritório) estão ligados, eles formam uma [g=rede_local]rede local[/g], ou LAN.\n\nNuma rede local, todos os dispositivos costumam ter [g=endereco_ip]endereços IP[/g] que começam igual: aqui, todos são [b]192.168.1.x[/b]. Isso indica que estão na mesma [g=sub_rede]sub-rede[/g].\n\nMas um computador só tem uma [g=porta_rede]porta de rede[/g]... como ligar vários ao mesmo tempo?"
+		"texto": "Quando vários dispositivos de um mesmo lugar (uma casa, uma sala de aula, um escritório) estão ligados entre si, eles formam uma [g=rede_local]rede local[/g], ou [b]LAN[/b] (Local Area Network).\n\nNuma LAN, todos os dispositivos costumam ter [g=endereco_ip]endereços IP[/g] que começam igual: aqui, todos são [b]192.168.1.x[/b]. Isso mostra que estão na mesma [g=sub_rede]sub-rede[/g] e podem conversar diretamente.\n\nMas cada computador tem só [b]1[/b] [g=porta_rede]porta de rede[/g]. Para ligar vários ao mesmo tempo, a LAN usa um [g=switch]switch[/g] no centro: cada computador se liga a ele, e o switch entrega cada [g=pacote]pacote[/g] ao destino certo."
 	},
-	"introduz": ["switch", "servidor"],
-	"dica": "Cada computador tem só 1 porta de rede: ligue todos ao switch, e o switch ao servidor.",
+	"introduz": [
+		"switch"
+	],
+	"desbloqueados": [],
+	"dica": "Numa LAN todos se ligam a um ponto central. Cada PC tem só 1 porta, então ligue todos ao switch e posicione-o no meio para gastar menos cabo.",
+	"orcamento": 500,
+	"custo_ideal": 300,
+	"loja": [],
+	"quantidade_pacotes": 30,
+	"servidores_minimos": 0,
 	"latencia_maxima": 100,
 	"perdas_permitidas": 0,
-	"cabos_ideais": 4,
 	"latencia_cabo": 10,
-	"dispositivos": [
-		{ "id": "pc1", "tipo": "computador", "nome": "PC 1", "ip": "192.168.1.10" },
-		{ "id": "pc2", "tipo": "computador", "nome": "PC 2", "ip": "192.168.1.20" },
-		{ "id": "pc3", "tipo": "computador", "nome": "PC 3", "ip": "192.168.1.30" },
-		{ "id": "sw1", "tipo": "switch", "nome": "Switch", "ip": "192.168.1.2" },
-		{ "id": "srv", "tipo": "servidor", "nome": "Servidor", "ip": "192.168.1.50" }
+	"tamanho": [
+		15,
+		8
 	],
-	"pacotes": [
-		{ "origem": "pc1", "destino": "srv", "quantidade": 2 },
-		{ "origem": "pc2", "destino": "srv", "quantidade": 2 },
-		{ "origem": "pc3", "destino": "srv", "quantidade": 1 }
+	"obstaculos": [],
+	"dispositivos": [
+		{
+			"id": "pc1",
+			"tipo": "computador",
+			"nome": "PC 1",
+			"ip": "192.168.1.10",
+			"posicao": [
+				3,
+				8
+			]
+		},
+		{
+			"id": "pc2",
+			"tipo": "computador",
+			"nome": "PC 2",
+			"ip": "192.168.1.11",
+			"posicao": [
+				13,
+				8
+			]
+		},
+		{
+			"id": "pc3",
+			"tipo": "computador",
+			"nome": "PC 3",
+			"ip": "192.168.1.12",
+			"posicao": [
+				8,
+				2
+			]
+		}
 	]
 }

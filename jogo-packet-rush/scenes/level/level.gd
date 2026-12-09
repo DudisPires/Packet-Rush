@@ -1,17 +1,28 @@
 extends Control
 
 var level: LevelData
-var _cables_value: Label
+var _spent_value: Label
+var _servers_value: Label
 
 const PACKET_SCENE := preload("res://scenes/network/packet.tscn")
 const ANIM_SECONDS_PER_MS := 0.03
 const PACKET_INTERVAL := 0.35
+## Com muitos pacotes, o intervalo encurta para o envio todo levar no máximo isso.
+const MAX_SEND_SECONDS := 9.0
+const MIN_PACKET_INTERVAL := 0.08
+const OBJECTIVE_MAX_LINES := 4
 
 var _transmitting := false
 var _packets_sent := 0
 var _packets_lost := 0
 var _packets_in_flight := 0
 var _latencies: Array[int] = []
+## Pacotes desta transmissão (sorteados ao iniciar).
+var _packets_total := 0
+var _effects: Array[LevelEffect] = []
+## Tipos liberados na Loja ao abrir a fase (os apresentados liberam depois da janela).
+var _unlocked_at_start: Array[String] = []
+var _effect_ctx: EffectContext
 
 
 func _ready() -> void:
@@ -20,8 +31,7 @@ func _ready() -> void:
 	%GlossaryButton.pressed.connect(%GlossaryPanel.open_entry.bind(""))
 	%StartButton.pressed.connect(_on_start_pressed)
 	%NetworkArea.message.connect(%ControlPanel.log_message)
-	%NetworkArea.cables_changed.connect(_on_cables_changed)
-	%NetworkArea.devices_changed.connect(_update_palette)
+	%NetworkArea.cost_changed.connect(_on_cost_changed)
 	%DevicePalette.message.connect(%ControlPanel.log_message)
 
 	level = LevelLoader.load_level(GameState.get_current_level_path())
@@ -32,11 +42,21 @@ func _ready() -> void:
 
 	_fill_header()
 	_fill_cards()
-	var introduced := GameState.introduced_before(GameState.current_level_index)
+	# Liberado na Loja = desbloqueados da fase (ou, em fases antigas, o que as fases
+	# anteriores apresentaram); os apresentados nesta fase liberam depois da janela.
+	var introduced: Array[String] = []
+	if level.has_unlocked_list:
+		introduced.assign(level.unlocked)
+	else:
+		introduced = GameState.introduced_before(GameState.current_level_index)
 	if GameState.replaying:
 		introduced.append_array(level.introduces)
+	_unlocked_at_start = introduced
 	%DevicePalette.set_introduced(introduced)
+	%DevicePalette.apply_level(level)
 	%NetworkArea.load_level(level)
+	_effects = LevelLoader.create_effects(level)
+	_effect_ctx = EffectContext.new(level, %NetworkArea, %ControlPanel.log_message)
 	_run_intro()
 
 
@@ -56,14 +76,26 @@ func _run_intro() -> void:
 			var info: Dictionary = texts.get("dispositivos", {}).get(type, {})
 			if not info.is_empty():
 				await %InfoDialog.present("NOVO DISPOSITIVO", info.titulo, info.texto, type, "Desbloquear")
-			await %DevicePalette.unlock(type)
-			%ControlPanel.log_message("%s desbloqueado no painel Dispositivos." % info.get("titulo", type), ControlPanelLog.Kind.SUCCESS)
+			if Catalog.items().any(func(item): return item.tipo == type):
+				await %DevicePalette.unlock(type)
+				%ControlPanel.log_message("%s liberado na Loja." % info.get("titulo", type), ControlPanelLog.Kind.SUCCESS)
+		for effect in _effects:
+			await %InfoDialog.present("EVENTO ESPECIAL", effect.get_display_name(), effect.get_description(), "", "Entendi")
+
+	for effect in _effects:
+		%ControlPanel.log_message("Evento desta fase: %s. %s" % [effect.get_display_name(), effect.get_description()], ControlPanelLog.Kind.WARNING)
+		effect.on_level_start(_effect_ctx)
 
 	%NetworkArea.editing_enabled = true
 	%StartButton.disabled = false
-	%ControlPanel.log_message("Arraste os dispositivos do painel para a rede e ligue-os com cabos.")
+	if not Catalog.items().any(func(item): return level.sells_type(item.tipo, _released_types())):
+		%ControlPanel.log_message("Ligue os dispositivos com cabos. Cada metro de cabo sai do orçamento de %s." % Catalog.money(level.budget))
+	else:
+		%ControlPanel.log_message("Compre equipamentos na Loja (arraste para a rede) e ligue tudo com cabos. Orçamento: %s." % Catalog.money(level.budget))
 	if level.hint != "":
 		%ControlPanel.log_message("Dica: " + level.hint, ControlPanelLog.Kind.WARNING)
+	if not level.devices.is_empty() or not level.obstacles.is_empty():
+		%ControlPanel.log_message("Itens com o selo FIXO fazem parte do cenário: não podem ser movidos nem removidos.", ControlPanelLog.Kind.WARNING)
 	%ControlPanel.log_message("Clique em \"Iniciar Transmissão\" para testar a conexão.")
 
 
@@ -96,25 +128,43 @@ func _fill_header() -> void:
 
 
 func _fill_cards() -> void:
-	%ObjectiveCard.add_line(level.objective)
+	# Até 4 linhas para não empurrar o resto da coluna; o texto inteiro fica no tooltip.
+	var objective_label: Label = %ObjectiveCard.add_line(level.objective)
+	objective_label.max_lines_visible = OBJECTIVE_MAX_LINES
+	objective_label.tooltip_text = level.objective
+	objective_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	for concept in level.concepts:
 		%ConceptsCard.add_rich_line("•  " + concept, UIStyle.TEXT, 13)
-	%InfoCard.add_row("Pacotes a enviar:", str(level.total_packets()))
 	%InfoCard.add_row("Latência máxima:", "%d ms" % level.max_latency_ms)
-	%InfoCard.add_row("Perdas permitidas:", str(level.allowed_losses))
-	_cables_value = %InfoCard.add_row("Cabos usados:", "0")
+	%InfoCard.add_row("Máx. de perdas:", str(level.allowed_losses))
+	if not level.effects.is_empty():
+		var names: Array[String] = []
+		for e in level.effects:
+			names.append(EffectRegistry.create(e.tipo).get_display_name())
+		%InfoCard.add_row("Eventos:", ", ".join(names), UIStyle.DANGER)
+	%InfoCard.add_row("Orçamento:", Catalog.money(level.budget))
+	%InfoCard.add_row("Meta 3 estrelas:", "até %s" % Catalog.money(level.ideal_cost), UIStyle.WARNING)
+	_spent_value = %InfoCard.add_row("Gasto:", Catalog.money(0), UIStyle.SUCCESS)
+	if level.min_servers > 0:
+		_servers_value = %InfoCard.add_row("Servidores na rede:", "0 / %d" % level.min_servers, UIStyle.DANGER)
 	%StatusCard.reset(level.total_packets())
 
 
-func _update_palette() -> void:
-	for type in NetworkArea.DEVICE_SCENES:
-		var unplaced: Array[Dictionary] = %NetworkArea.get_unplaced(type)
-		var required_left := unplaced.any(func(d): return d.required)
-		%DevicePalette.set_count(type, unplaced.size(), required_left)
-
-
-func _on_cables_changed(count: int) -> void:
-	_cables_value.text = str(count)
+func _on_cost_changed(cost: int) -> void:
+	var balance := level.budget - cost
+	_spent_value.text = Catalog.money(cost)
+	if _servers_value:
+		var servers: int = %NetworkArea.count_of_type("servidor")
+		_servers_value.text = "%d / %d" % [servers, level.min_servers]
+		_servers_value.add_theme_color_override("font_color", UIStyle.SUCCESS if servers >= level.min_servers else UIStyle.DANGER)
+	# Verde até a meta de 3 estrelas, amarelo até a de 2, vermelho acima.
+	var spent_color := UIStyle.SUCCESS
+	if cost > level.good_cost:
+		spent_color = UIStyle.DANGER
+	elif cost > level.ideal_cost:
+		spent_color = UIStyle.WARNING
+	_spent_value.add_theme_color_override("font_color", spent_color)
+	%DevicePalette.set_balance(balance)
 
 
 func _on_start_pressed() -> void:
@@ -124,16 +174,20 @@ func _on_start_pressed() -> void:
 
 
 func _check_network_ready() -> bool:
-	var missing: Array[Dictionary] = %NetworkArea.get_missing_required()
-	if not missing.is_empty():
-		var names: Array[String] = []
-		for d in missing:
-			names.append(d.name)
-		%ControlPanel.log_message("Faltam dispositivos obrigatórios na rede: %s. Arraste-os do painel Dispositivos: sem eles não há quem envie ou receba os pacotes." % ", ".join(names), ControlPanelLog.Kind.ERROR)
+	var servers: int = %NetworkArea.count_of_type("servidor")
+	if servers < level.min_servers:
+		%ControlPanel.log_message("Esta fase exige pelo menos %d servidor(es) na rede e você tem %d. Compre na Loja e arraste para o mapa." % [
+			level.min_servers, servers], ControlPanelLog.Kind.ERROR)
 		return false
+	var loose: int = %NetworkArea.get_incomplete_cables().size()
+	if loose > 0:
+		%ControlPanel.log_message("Atenção: há %d fio(s) com ponta solta (amarelos). Eles não levam pacotes: clique no anel da ponta para completar, ou remova." % loose, ControlPanelLog.Kind.WARNING)
+	var on_wifi := {}
+	for link in %NetworkArea.get_wireless_links():
+		on_wifi[link[1]] = true
 	for device in %NetworkArea.get_devices():
-		if device.cables.is_empty():
-			%ControlPanel.log_message("Atenção: %s está na rede mas sem nenhum cabo ligado; ele não participa da comunicação." % device.display_name, ControlPanelLog.Kind.WARNING)
+		if device.cables.is_empty() and not on_wifi.has(device):
+			%ControlPanel.log_message("Atenção: %s não tem nenhuma conexão (cabo ou Wi-Fi); ele não participa da comunicação." % device.display_name, ControlPanelLog.Kind.WARNING)
 	return true
 
 
@@ -145,66 +199,120 @@ func _start_transmission() -> void:
 	_packets_lost = 0
 	_packets_in_flight = 0
 	_latencies.clear()
+	# Origem e destino de cada pacote são sorteados agora, entre os computadores e
+	# servidores que estão na rede: o jogador não sabe antes quem vai falar com quem.
+	var packets := level.generate_packets(_effect_ctx.rng, %NetworkArea.get_endpoints())
+	_packets_total = packets.size()
 	%NetworkArea.editing_enabled = false
 	%StartButton.disabled = true
-	%StatusCard.reset(level.total_packets())
+	%StatusCard.reset(_packets_total)
 	%StatusCard.set_state("Transmitindo...", UIStyle.ACCENT)
-	%ControlPanel.log_message("Iniciando transmissão de %d pacote(s)..." % level.total_packets())
+	%ControlPanel.log_message("Iniciando transmissão de %d pacote(s)..." % _packets_total)
 
-	var graph := NetworkGraph.build(%NetworkArea.get_devices(), %NetworkArea.get_cables())
+	for effect in _effects:
+		effect.on_transmission_start(_effect_ctx)
 
-	var routes: Array[NetworkSimulator.RouteResult] = []
-	for entry in level.packets:
-		var route := NetworkSimulator.find_route(graph, entry.source, entry.destination, level.cable_latency_ms)
-		routes.append(route)
-		var header := "%s -> %s" % [graph.get_device_name(entry.source), graph.get_device_name(entry.destination)]
-		if route.success:
-			var names: Array[String] = []
-			for id in route.path:
-				names.append(graph.get_device_name(id))
-			%ControlPanel.log_message("%s: rota %s (%d ms)." % [header, " -> ".join(names), route.latency_ms], ControlPanelLog.Kind.SUCCESS)
-		else:
-			%ControlPanel.log_message("%s: FALHOU. %s" % [header, route.reason], ControlPanelLog.Kind.ERROR)
+	var interval := clampf(MAX_SEND_SECONDS / maxi(packets.size(), 1), MIN_PACKET_INTERVAL, PACKET_INTERVAL)
+	# A rota é recalculada a cada pacote: um efeito pode mudar a rede no meio do caminho.
+	var last_logged := {}
+	for i in packets.size():
+		var entry: Dictionary = packets[i]
+		for effect in _effects:
+			effect.before_packet(_effect_ctx, i + 1)
+		%NetworkArea.redraw_wireless()
+		var graph := _build_graph()
+		var route := NetworkSimulator.find_route(graph, entry.source, entry.destination)
+		_log_route(graph, entry, route, last_logged)
+		var sender: Device = %NetworkArea.get_device_by_id(entry.source)
+		if sender.device_type == Device.Type.COMPUTER:
+			sender.talk()
+		_send_packet(graph, route, %NetworkArea.get_device_by_id(entry.source).device_type == Device.Type.SERVER)
+		await get_tree().create_timer(interval).timeout
 
-	for i in level.packets.size():
-		for n in level.packets[i].count:
-			_send_packet(routes[i])
-			await get_tree().create_timer(PACKET_INTERVAL).timeout
+
+## Tipos liberados na Loja depois da introdução: desbloqueados + apresentados.
+func _released_types() -> Array:
+	return _unlocked_at_start + level.introduces
 
 
-func _send_packet(route: NetworkSimulator.RouteResult) -> void:
+func _build_graph() -> NetworkGraph:
+	return NetworkGraph.build(%NetworkArea.get_devices(), %NetworkArea.get_cables(),
+		%NetworkArea.get_wireless_links(), level.cable_latency_ms, Catalog.wifi_latency_ms())
+
+
+## Mostra a rota de um par origem/destino só quando ela muda (evita repetir a cada pacote).
+func _log_route(graph: NetworkGraph, entry: Dictionary, route: NetworkSimulator.RouteResult, last_logged: Dictionary) -> void:
+	var pair_key := "%s>%s" % [entry.source, entry.destination]
+	var header := "%s -> %s" % [graph.get_device_name(entry.source), graph.get_device_name(entry.destination)]
+	var text := ""
+	var kind := ControlPanelLog.Kind.SUCCESS
+	if route.success:
+		var names: Array[String] = []
+		for id in route.path:
+			names.append(graph.get_device_name(id))
+		text = "%s: rota %s (%d ms)." % [header, " -> ".join(names), route.latency_ms]
+	else:
+		text = "%s: FALHOU. %s" % [header, route.reason]
+		kind = ControlPanelLog.Kind.ERROR
+	if last_logged.get(pair_key, "") != text:
+		last_logged[pair_key] = text
+		%ControlPanel.log_message(text, kind)
+
+
+func _send_packet(graph: NetworkGraph, route: NetworkSimulator.RouteResult, from_server: bool) -> void:
 	_packets_sent += 1
 	_packets_in_flight += 1
 	_refresh_status()
 
 	var packet: Packet = PACKET_SCENE.instantiate()
+	if from_server:
+		packet.color = UIStyle.WARNING
 	%NetworkArea.get_packets_layer().add_child(packet)
 
+	# O pacote segue o desenho do cabo (com as curvas); no Wi-Fi vai em linha reta.
 	var points: Array[Vector2] = []
 	var durations: Array[float] = []
 	for idx in route.path.size():
 		var device: Device = %NetworkArea.get_device_by_id(route.path[idx])
-		points.append(device.position)
-		if idx > 0:
-			var hop_ms: int = level.cable_latency_ms + device.latency_ms
-			durations.append(hop_ms * ANIM_SECONDS_PER_MS)
+		if idx == 0:
+			points.append(device.position)
+			continue
+		var previous: Device = %NetworkArea.get_device_by_id(route.path[idx - 1])
+		var hop_seconds: float = (graph.get_edge_latency(previous.device_id, device.device_id) + device.latency_ms) * ANIM_SECONDS_PER_MS
+		var cable: Cable = %NetworkArea.get_cable_between(previous, device)
+		var segment: Array[Vector2] = [previous.position, device.position]
+		if cable and not graph.is_wireless(previous.device_id, device.device_id):
+			segment = cable.path_from(previous)
+		var hop_length := 0.0
+		for i in range(1, segment.size()):
+			hop_length += segment[i - 1].distance_to(segment[i])
+		for i in range(1, segment.size()):
+			points.append(segment[i])
+			durations.append(hop_seconds * (segment[i - 1].distance_to(segment[i]) / maxf(hop_length, 0.001)))
 	await packet.travel(points, durations)
 
 	if route.success:
 		_latencies.append(route.latency_ms)
+		# Quem recebe fica surpreso.
+		var receiver: Device = %NetworkArea.get_device_by_id(route.path.back())
+		if receiver and receiver.device_type == Device.Type.COMPUTER:
+			receiver.react("surpreso", 0.8)
 		await packet.arrive()
 	else:
 		_packets_lost += 1
+		var sender: Device = %NetworkArea.get_device_by_id(route.path[0])
+		if sender and sender.device_type == Device.Type.COMPUTER:
+			sender.react("triste", 1.0)
 		await packet.drop()
 
 	_packets_in_flight -= 1
 	_refresh_status()
-	if _packets_in_flight == 0 and _packets_sent == level.total_packets():
+	if _packets_in_flight == 0 and _packets_sent == _packets_total:
 		_finish_transmission()
 
 
 func _refresh_status() -> void:
-	%StatusCard.update_stats(_packets_sent, level.total_packets(), _average_latency(), _packets_lost)
+	%StatusCard.update_stats(_packets_sent, _packets_total, _average_latency(), _packets_lost)
 
 
 func _average_latency() -> float:
@@ -218,6 +326,10 @@ func _average_latency() -> float:
 
 func _finish_transmission() -> void:
 	_transmitting = false
+	for effect in _effects:
+		effect.on_transmission_end(_effect_ctx)
+	_effect_ctx.clear_failures()
+	%NetworkArea.redraw_wireless()
 	%NetworkArea.editing_enabled = true
 	%StartButton.disabled = false
 
@@ -241,16 +353,20 @@ func _finish_transmission() -> void:
 
 
 func _on_level_completed() -> void:
-	var cable_count: int = %NetworkArea.get_cables().size()
-	var stars := level.stars_for_cables(cable_count)
+	var cost: int = %NetworkArea.total_cost()
+	var stars := level.stars_for_cost(cost)
 	GameState.record_result(stars)
 	%HeaderStars.stars = stars
 	%NetworkArea.editing_enabled = false
 	%StartButton.disabled = true
-	%ControlPanel.log_message("Objetivo cumprido! %d cabo(s) usado(s) (ideal: %d) = %d estrela(s)." % [cable_count, level.ideal_cables, stars], ControlPanelLog.Kind.SUCCESS)
+	%ControlPanel.log_message("Objetivo cumprido! Gasto de %s (meta: até %s) = %d estrela(s)." % [
+		Catalog.money(cost), Catalog.money(level.ideal_cost), stars], ControlPanelLog.Kind.SUCCESS)
 
-	var summary := "Pacotes entregues: %d de %d\nLatência média: %d ms\nCabos usados: %d (ideal: %d)" % [
-		_latencies.size(), level.total_packets(), roundi(_average_latency()), cable_count, level.ideal_cables]
+	var summary := "Pacotes entregues: %d de %d\nLatência média: %d ms\nGasto: %s de %s (meta para 3 estrelas: até %s)" % [
+		_latencies.size(), _packets_total, roundi(_average_latency()),
+		Catalog.money(cost), Catalog.money(level.budget), Catalog.money(level.ideal_cost)]
 	if stars < 3:
-		summary += "\n\nDica: dá para cumprir o objetivo usando menos cabos."
+		summary += "\n\nDica: dá para cumprir o objetivo gastando menos. Encurte os cabos ou escolha modelos mais baratos."
+		if level.sells_type("roteador", _released_types()):
+			summary += " Computadores no alcance de um roteador dispensam cabo."
 	%VictoryDialog.show_result(stars, summary)

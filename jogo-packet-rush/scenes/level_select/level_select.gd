@@ -17,7 +17,7 @@ func _ready() -> void:
 
 
 func _make_card(index: int) -> Control:
-	var data := LevelLoader.load_level(GameState.LEVEL_PATHS[index])
+	var data := LevelLoader.load_level(GameState.level_paths[index])
 	var unlocked := GameState.is_level_unlocked(index)
 	var stars := GameState.get_stars(index)
 
@@ -38,9 +38,8 @@ func _make_card(index: int) -> Control:
 	var level_title := "???"
 	var concept := "Complete a fase anterior para liberar."
 	if data:
-		var parts := data.name.split(" - ", true, 1)
 		if unlocked:
-			level_title = parts[1] if parts.size() > 1 else data.name
+			level_title = _short_name(data.name)
 			concept = data.concept_title
 	var title_label := UIStyle.make_label(level_title, 22, UIStyle.TEXT if unlocked else UIStyle.TEXT_DIM)
 	box.add_child(title_label)
@@ -70,6 +69,15 @@ func _make_card(index: int) -> Control:
 
 	panel.set_meta("button", button)
 	return panel
+
+
+## "Fase 3: Servidor" -> "Servidor" (aceita também o separador antigo " - ").
+func _short_name(full_name: String) -> String:
+	for separator in [": ", " - "]:
+		var parts := full_name.split(separator, true, 1)
+		if parts.size() > 1:
+			return parts[1]
+	return full_name
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
