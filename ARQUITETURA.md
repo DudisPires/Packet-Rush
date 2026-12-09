@@ -36,7 +36,7 @@ jogo-packet-rush/
 ├─ tools/level_editor/         Editor de fases (NÃO faz parte do jogo exportado)
 ├─ assets/icons/               Sprites futuros (hoje os ícones são desenhados)
 ├─ scenes/
-│  ├─ title/                   Tela de título (Jogar / Sair)
+│  ├─ title/                   Tela de título animada (Jogar / Glossário / Editor / Sair)
 │  ├─ level/                   Cena da fase: junta UI + rede + simulação
 │  ├─ level_select/            Seleção de fases (estrelas e fases liberadas)
 │  ├─ devices/                 Dispositivos (cena base + uma cena por tipo)

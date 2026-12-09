@@ -2,7 +2,7 @@ class_name TitleBackground
 extends Control
 
 const CELL_SIZE := 170.0
-const MENU_AREA := Vector2(560, 470)
+const MENU_AREA := Vector2(560, 540)
 const FOOTER_AREA := Vector2(640, 90)
 const PACKET_COUNT := 16
 const GRID_SIZE := 40
