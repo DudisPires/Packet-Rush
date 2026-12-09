@@ -3,6 +3,7 @@ extends Node
 const TITLE_SCENE := "res://scenes/title/title_screen.tscn"
 const LEVEL_SELECT_SCENE := "res://scenes/level_select/level_select.tscn"
 const LEVEL_SCENE := "res://scenes/level/level.tscn"
+const LEVEL_EDITOR_SCENE := "res://tools/level_editor/level_editor.tscn"
 const SAVE_PATH := "user://progresso.cfg"
 ## Ordem das fases da campanha.
 const CAMPAIGN_PATH := "res://levels/fases.json"
@@ -103,7 +104,19 @@ func go_to_title() -> void:
 	if test_mode:
 		get_tree().quit()
 		return
+	level_paths = load_campaign()
 	get_tree().change_scene_to_file(TITLE_SCENE)
+
+
+## O editor grava em res://, que só pode ser alterado rodando o projeto pelo Godot
+## (no jogo exportado essa pasta é somente leitura).
+func can_open_level_editor() -> bool:
+	return OS.has_feature("editor") and ResourceLoader.exists(LEVEL_EDITOR_SCENE)
+
+
+func open_level_editor() -> void:
+	if can_open_level_editor():
+		get_tree().change_scene_to_file(LEVEL_EDITOR_SCENE)
 
 
 func go_to_level_select() -> void:

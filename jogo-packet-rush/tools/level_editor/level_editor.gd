@@ -80,6 +80,7 @@ func _build_ui() -> void:
 	var bar := HBoxContainer.new()
 	bar.add_theme_constant_override("separation", 6)
 	root.add_child(bar)
+	bar.add_child(_button("Menu", func(): _ask_discard(GameState.go_to_title)))
 	_title = UIStyle.make_label("EDITOR DE FASES", 18, UIStyle.ACCENT)
 	bar.add_child(_title)
 	var spacer := Control.new()

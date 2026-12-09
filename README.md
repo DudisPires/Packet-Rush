@@ -75,7 +75,7 @@ o **Glossário** direto na explicação daquele termo.
 | 1 - Cabo Direto | O que é uma rede, pacotes, origem e destino | 2 computadores | só cabo |
 | 2 - Rede LAN | Rede local (LAN), switch, mesma sub-rede | 3 computadores | switch de 4 e de 8 portas |
 | 3 - Servidor | Servidor, modelo cliente-servidor | 3 computadores e 1 switch | servidor (1 obrigatório) |
-| 4 - Roteador | Redes diferentes, roteador, gateway, saltos e latência | 5 computadores em 2 redes, separados por uma parede | switch e roteador |
+| 4 - Matriz e Filial | Redes diferentes, roteador, gateway e Wi-Fi | 6 computadores e 2 switches em 2 redes, separados por uma parede | switch e roteador |
 | 5 - Três Redes | Sub-redes separadas, portas limitadas, saltos extras | 7 computadores em 3 redes, separados por paredes | switch, roteador e servidor (1 obrigatório) |
 | 6 - Topologia | Topologia em estrela e em árvore, switches ligados entre si | 11 computadores num corredor com 4 salas | switch de 4 e de 8 portas, servidor (1 obrigatório) |
 | 7 - Redundância | Redundância, topologia em anel, perda de pacotes. Evento: **rompimento de cabo** | 7 computadores em 3 salas com redes diferentes, separadas por paredes | switch e roteador |
@@ -153,9 +153,14 @@ O projeto tem um **editor de fases** separado do jogo. Nele se define o mapa, o
 orçamento, os objetivos, os preços da fase e os efeitos especiais (ataque DDoS,
 rompimento de cabo, interferência no Wi-Fi), com um botão para testar a fase no jogo.
 
+Com o jogo rodando pelo Godot, use o botão **Editor de Fases** no menu principal (o
+botão **Menu** do editor volta para a capa). Também dá para abrir o editor direto:
+
 ```bash
 godot --path ./jogo-packet-rush res://tools/level_editor/level_editor.tscn
 ```
+
+O botão não aparece no jogo exportado: lá a pasta das fases é somente leitura.
 
 Detalhes em [ARQUITETURA.md](ARQUITETURA.md#editor-de-fases-toolslevel_editor).
 

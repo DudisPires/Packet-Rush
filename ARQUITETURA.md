@@ -239,11 +239,15 @@ de mudar sem mexer na interface.
 ## Editor de fases (`tools/level_editor/`)
 
 Ferramenta **separada do jogo**: nenhuma cena do jogo abre o editor, e ele não deve ir
-no jogo exportado. Abra com:
+no jogo exportado. Abra pelo botão **Editor de Fases** do menu principal (visível só
+quando o jogo roda pelo Godot, `GameState.can_open_level_editor()`) ou com:
 
 ```bash
 godot --path ./jogo-packet-rush res://tools/level_editor/level_editor.tscn
 ```
+
+O botão **Menu** do editor volta para a capa (perguntando antes se houver alterações
+não salvas) e recarrega a ordem da campanha, caso ela tenha mudado.
 
 - **Barra de cima:** abrir uma fase de `levels/`, criar uma nova, nome do arquivo,
   "Na campanha" (inclui/retira a fase de `levels/fases.json`), Validar, Salvar e
