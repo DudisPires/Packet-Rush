@@ -34,6 +34,9 @@ const ZOOM_STEP := 1.15
 ## Tamanho do ícone em relação à célula (no jogo, o ícone ocupa ~1,6 célula).
 const ICON_RATIO := 0.8 / NetworkArea.GRID_SIZE
 
+## Escala da fase: equipamentos menores e mais metros por quadrado em "distâncias grandes".
+var device_scale := 1.0
+var meters_per_cell := 1.0
 ## Ferramenta atual: tipo de dispositivo, WALL_TOOL, BLOCK_TOOL ou "" (só selecionar).
 var place_type := ""
 ## Encaixar no grid (true) ou posicionar livre em passos de 0,1 (false).
@@ -123,8 +126,9 @@ func cell_problem(pos: Vector2, ignore_index: int) -> String:
 	if MapGeometry.obstacle_at(pos, geometry_obstacles(_obstacles)) != null:
 		return "Em cima (ou colado) de uma parede."
 	for i in _devices.size():
-		if i != ignore_index and pos_of(_devices[i]).distance_to(pos) < MIN_DEVICE_DISTANCE:
-			return "Muito perto de %s: deixe pelo menos %s células entre os dispositivos." % [_devices[i].nome, MIN_DEVICE_DISTANCE]
+		var min_distance := MIN_DEVICE_DISTANCE * device_scale
+		if i != ignore_index and pos_of(_devices[i]).distance_to(pos) < min_distance:
+			return "Muito perto de %s: deixe pelo menos %s células entre os dispositivos." % [_devices[i].nome, snappedf(min_distance, 0.1)]
 	return ""
 
 
@@ -142,7 +146,7 @@ func get_zoom() -> float:
 ## Aplica zoom mantendo fixo o ponto do mapa que está sob `anchor` (pixels do Control).
 func zoom_at(anchor: Vector2, factor: float) -> void:
 	var cell_under := _to_cell(anchor)
-	_zoom = clampf(_zoom * factor, MIN_ZOOM, MAX_ZOOM)
+	_zoom = clampf(_zoom * factor, MIN_ZOOM, MAX_ZOOM / device_scale)
 	_layout()
 	_pan += anchor - _to_screen(cell_under)
 	_layout()
@@ -155,7 +159,7 @@ func _layout() -> void:
 	_origin = ((size - board * _cell) / 2.0).floor() + _pan
 	for i in _icons.size():
 		_icons[i].position = _to_screen(pos_of(_devices[i]))
-		_icons[i].scale = Vector2.ONE * _cell * ICON_RATIO
+		_icons[i].scale = Vector2.ONE * _cell * ICON_RATIO * device_scale
 	queue_redraw()
 
 
@@ -354,7 +358,7 @@ func _draw() -> void:
 		var center := _to_screen(pos_of(d))
 		var box := Rect2(center - Vector2(0.75, 0.65) * _cell, Vector2(1.5, 1.4) * _cell)
 		if d.tipo == "roteador" and float(d.get("alcance", 0)) > 0:
-			var radius := float(d.alcance) / Catalog.meters_per_cell() * _cell
+			var radius := float(d.alcance) / meters_per_cell * _cell
 			draw_arc(center, radius, 0, TAU, 48, Color(UIStyle.SUCCESS, 0.5), 1.0, true)
 		if i == selected:
 			draw_rect(box, UIStyle.ACCENT, false, 2.0)

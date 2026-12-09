@@ -14,6 +14,8 @@ const DANGER := Color("#ff5a5a")
 const WARNING := Color("#ffc94a")
 const PACKET := Color("#7df9ff")
 const OBSTACLE := Color("#3b4250")
+## Cor do cabo de fibra óptica (o Ethernet usa ACCENT).
+const FIBER := Color("#ff9f43")
 const OBSTACLE_LINE := Color("#6b7486")
 
 

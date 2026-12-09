@@ -20,6 +20,8 @@ var _latencies: Array[int] = []
 ## Pacotes desta transmissão (sorteados ao iniciar).
 var _packets_total := 0
 var _effects: Array[LevelEffect] = []
+## Só começa a guardar depois de restaurar (senão a rede vazia da carga apagaria a salva).
+var _network_restored := false
 ## Tipos liberados na Loja ao abrir a fase (os apresentados liberam depois da janela).
 var _unlocked_at_start: Array[String] = []
 var _effect_ctx: EffectContext
@@ -33,6 +35,7 @@ func _ready() -> void:
 	%NetworkArea.message.connect(%ControlPanel.log_message)
 	%NetworkArea.cost_changed.connect(_on_cost_changed)
 	%DevicePalette.message.connect(%ControlPanel.log_message)
+	%DevicePalette.cable_type_selected.connect(_on_cable_type_selected)
 
 	level = LevelLoader.load_level(GameState.get_current_level_path())
 	if level == null:
@@ -55,6 +58,7 @@ func _ready() -> void:
 	%DevicePalette.set_introduced(introduced)
 	%DevicePalette.apply_level(level)
 	%NetworkArea.load_level(level)
+	_restore_network()
 	_effects = LevelLoader.create_effects(level)
 	_effect_ctx = EffectContext.new(level, %NetworkArea, %ControlPanel.log_message)
 	_run_intro()
@@ -96,6 +100,8 @@ func _run_intro() -> void:
 		%ControlPanel.log_message("Dica: " + level.hint, ControlPanelLog.Kind.WARNING)
 	if not level.devices.is_empty() or not level.obstacles.is_empty():
 		%ControlPanel.log_message("Itens com o selo FIXO fazem parte do cenário: não podem ser movidos nem removidos.", ControlPanelLog.Kind.WARNING)
+	if level.big_distances:
+		%ControlPanel.log_message("Distâncias grandes: cada quadrado do mapa vale %s m. Use a roda do mouse para aproximar." % _format_meters(level.meters_per_cell), ControlPanelLog.Kind.WARNING)
 	%ControlPanel.log_message("Clique em \"Iniciar Transmissão\" para testar a conexão.")
 
 
@@ -151,6 +157,9 @@ func _fill_cards() -> void:
 
 
 func _on_cost_changed(cost: int) -> void:
+	# Toda mudança na rede passa por aqui: guarda para restaurar ao repetir a fase.
+	if _network_restored:
+		GameState.save_network(GameState.get_current_level_path(), %NetworkArea.export_network())
 	var balance := level.budget - cost
 	_spent_value.text = Catalog.money(cost)
 	if _servers_value:
@@ -220,14 +229,60 @@ func _start_transmission() -> void:
 		for effect in _effects:
 			effect.before_packet(_effect_ctx, i + 1)
 		%NetworkArea.redraw_wireless()
+		_apply_failover(entry, last_logged)
 		var graph := _build_graph()
 		var route := NetworkSimulator.find_route(graph, entry.source, entry.destination)
+		if not route.success:
+			route = _reroute_to_reachable_server(graph, entry, route, last_logged)
 		_log_route(graph, entry, route, last_logged)
 		var sender: Device = %NetworkArea.get_device_by_id(entry.source)
 		if sender.device_type == Device.Type.COMPUTER:
 			sender.talk()
 		_send_packet(graph, route, %NetworkArea.get_device_by_id(entry.source).device_type == Device.Type.SERVER)
 		await get_tree().create_timer(interval).timeout
+
+
+## Redundância: se o servidor de origem ou de destino de um pacote estiver fora do ar
+## (ex.: ataque DDoS), outro servidor funcionando faz o papel dele, como um espelho do
+## serviço. Com um servidor só, não há para onde desviar e o pacote se perde.
+func _apply_failover(entry: Dictionary, last_logged: Dictionary) -> void:
+	for key in ["source", "destination"]:
+		var device: Device = %NetworkArea.get_device_by_id(entry[key])
+		if device == null or device.device_type != Device.Type.SERVER or not device.is_down():
+			continue
+		var backups: Array = %NetworkArea.get_devices().filter(func(d):
+			return d.device_type == Device.Type.SERVER and not d.is_down() and d != device)
+		if backups.is_empty():
+			continue
+		var backup: Device = backups[_effect_ctx.rng.randi_range(0, backups.size() - 1)]
+		var note := "failover:%s>%s" % [device.device_id, backup.device_id]
+		if not last_logged.has(note):
+			last_logged[note] = true
+			%ControlPanel.log_message("%s está fora do ar: %s assumiu o atendimento (servidor espelho)." % [device.display_name, backup.display_name], ControlPanelLog.Kind.SUCCESS)
+		entry[key] = backup.device_id
+
+
+## Redundância, parte 2: se o servidor do pacote está no ar mas inalcançável (ex.: um
+## cabo rompido no caminho), tenta outro servidor que se consiga alcançar.
+func _reroute_to_reachable_server(graph: NetworkGraph, entry: Dictionary, route: NetworkSimulator.RouteResult, last_logged: Dictionary) -> NetworkSimulator.RouteResult:
+	for key in ["destination", "source"]:
+		var device: Device = %NetworkArea.get_device_by_id(entry[key])
+		if device == null or device.device_type != Device.Type.SERVER:
+			continue
+		for other in %NetworkArea.get_devices():
+			if other == device or other.device_type != Device.Type.SERVER or other.is_down():
+				continue
+			var trial := entry.duplicate()
+			trial[key] = other.device_id
+			var alternative := NetworkSimulator.find_route(graph, trial.source, trial.destination)
+			if alternative.success:
+				var note := "alcance:%s>%s" % [device.device_id, other.device_id]
+				if not last_logged.has(note):
+					last_logged[note] = true
+					%ControlPanel.log_message("%s está fora de alcance: %s assumiu o atendimento (servidor espelho)." % [device.display_name, other.display_name], ControlPanelLog.Kind.SUCCESS)
+				entry[key] = other.device_id
+				return alternative
+	return route
 
 
 ## Tipos liberados na Loja depois da introdução: desbloqueados + apresentados.
@@ -267,6 +322,7 @@ func _send_packet(graph: NetworkGraph, route: NetworkSimulator.RouteResult, from
 	var packet: Packet = PACKET_SCENE.instantiate()
 	if from_server:
 		packet.color = UIStyle.WARNING
+	packet.scale = Vector2.ONE * level.device_scale
 	%NetworkArea.get_packets_layer().add_child(packet)
 
 	# O pacote segue o desenho do cabo (com as curvas); no Wi-Fi vai em linha reta.
@@ -370,3 +426,29 @@ func _on_level_completed() -> void:
 		if level.sells_type("roteador", _released_types()):
 			summary += " Computadores no alcance de um roteador dispensam cabo."
 	%VictoryDialog.show_result(stars, summary)
+
+
+func _on_cable_type_selected(cable_type: String) -> void:
+	%NetworkArea.cable_type = cable_type
+	if cable_type == Catalog.CABLE_FIBER:
+		%ControlPanel.log_message("Fibra óptica selecionada: %s por cabo + %s/m, e os pacotes passam mais rápido." % [
+			Catalog.money(level.cable_initial(cable_type)), Catalog.money(level.cable_price(cable_type))])
+	else:
+		%ControlPanel.log_message("Cabo Ethernet selecionado: %s/m." % Catalog.money(level.cable_price(cable_type)))
+
+
+
+## Restaura a rede que o jogador já tinha montado nesta fase (se houver).
+func _restore_network() -> void:
+	var saved := GameState.get_saved_network(GameState.get_current_level_path())
+	if not saved.is_empty():
+		var result: Dictionary = %NetworkArea.import_network(saved)
+		if result.devices + result.cables > 0:
+			%ControlPanel.log_message("Sua rede anterior foi restaurada (%d equipamento(s), %d cabo(s)). Use \"Limpar rede\" para começar do zero." % [result.devices, result.cables], ControlPanelLog.Kind.SUCCESS)
+		if result.skipped > 0:
+			%ControlPanel.log_message("%d item(ns) da rede anterior não couberam mais nesta fase e ficaram de fora." % result.skipped, ControlPanelLog.Kind.WARNING)
+	_network_restored = true
+
+
+static func _format_meters(value: float) -> String:
+	return str(int(value)) if is_equal_approx(value, roundf(value)) else "%.1f" % value

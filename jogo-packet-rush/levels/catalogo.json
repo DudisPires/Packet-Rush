@@ -1,7 +1,10 @@
 {
-	"_comentario": "Preços e características dos equipamentos que o jogador pode comprar. cabo_parede_por_metro = adicional por metro de cabo dentro de paredes. Valores ilustrativos: ajustar depois dos playtests.",
+	"_comentario": "Preços e características dos equipamentos que o jogador pode comprar. cabo_parede_por_metro = adicional por metro de cabo dentro de paredes. cabo_fibra_inicial = custo fixo de cada cabo de fibra (instalação), além do preço por metro. fibra_fator_latencia = quanto do atraso do cabo Ethernet a fibra leva (0.3 = 30%, ou seja, mais rápida). Valores ilustrativos: ajustar depois dos playtests.",
 	"metros_por_celula": 1,
 	"cabo_ethernet_por_metro": 10,
+	"cabo_fibra_inicial": 120,
+	"cabo_fibra_por_metro": 6,
+	"fibra_fator_latencia": 0.3,
 	"cabo_parede_por_metro": 15,
 	"latencia_wifi": 15,
 	"itens": [

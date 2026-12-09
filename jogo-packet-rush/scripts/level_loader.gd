@@ -10,7 +10,7 @@ extends RefCounted
 ##   "orcamento": dinheiro disponível
 ##   "custo_ideal": gasto máximo para 3 estrelas
 ##   "custo_bom": gasto máximo para 2 estrelas (padrão: custo_ideal + 25%)
-##   "loja": ids de levels/catalogo.json à venda nesta fase
+##   "loja": ids de levels/catalogo.json à venda nesta fase ("cabo_fibra" = fibra óptica)
 ##   "precos": { id_do_item: preço, "cabo_ethernet_por_metro": preço }  (opcional;
 ##             só para esta fase, o resto usa o preço padrão do catálogo)
 ##   "efeitos": [{ "tipo": id, "parametros": {...} }]  (ver scripts/effects/)
@@ -18,12 +18,16 @@ extends RefCounted
 ##   "dispositivos": [{ "id", "tipo", "nome", "ip", "posicao": [x, y],
 ##                      "portas" (opcional), "alcance" (opcional, Wi-Fi de roteador) }]
 ##   "tamanho": [largura, altura] da área jogável em células (padrão [17, 9])
+##   "distancias_grandes": true = cada quadrado vale "metros_por_quadrado" metros (padrão
+##             10) e os equipamentos aparecem menores
 ##   "obstaculos": em células; bloqueiam dispositivos, cabos e Wi-Fi:
 ##             { "tipo": "parede", "de": [x, y], "ate": [x, y], "espessura": metros }
 ##             { "tipo": "bloco", "posicao": [x, y], "tamanho": [largura, altura] }
 ##   "posicao" dos dispositivos e das paredes pode ser fracionária (ex.: 3.5)
-##   "servidores_minimos": quantos servidores o jogador precisa comprar (servidores
-##             não ficam fixos no mapa: são vendidos na Loja)
+##   "servidores_minimos": quantos servidores precisam estar na rede, contando os fixos
+##             (colocados pelo criador em "dispositivos") e os comprados na Loja
+##   "trafego": "servidores" = os computadores só trocam pacotes com servidores
+##             (cliente-servidor); sem a chave, computadores também falam entre si
 ##   "quantidade_pacotes": quantos pacotes cada transmissão envia. Origem e destino de
 ##             cada pacote são sorteados (computador -> computador/servidor, servidor ->
 ##             computador) e cada computador e servidor envia pelo menos 1. O jogador não
@@ -103,20 +107,26 @@ static func parse(raw: Dictionary, errors: Array[String]) -> LevelData:
 			elif str(t) not in level.unlocked:
 				level.unlocked.append(str(t))
 	for item_id in raw.get("loja", []):
-		if Catalog.get_item(str(item_id)).is_empty():
+		if str(item_id) != Catalog.CABLE_FIBER_SHOP_ID and Catalog.get_item(str(item_id)).is_empty():
 			errors.append("item '%s' da \"loja\" não existe em %s" % [item_id, Catalog.DATA_PATH])
 		else:
 			level.shop.append(str(item_id))
 
 	var prices: Dictionary = raw.get("precos", {})
 	for key in prices:
-		if key not in [Catalog.CABLE_PRICE_KEY, Catalog.CABLE_WALL_PRICE_KEY] and Catalog.get_item(key).is_empty():
+		if key not in [Catalog.CABLE_PRICE_KEY, Catalog.CABLE_WALL_PRICE_KEY, Catalog.CABLE_FIBER_PRICE_KEY, Catalog.CABLE_FIBER_INITIAL_KEY] and Catalog.get_item(key).is_empty():
 			errors.append("\"precos\": item '%s' não existe no catálogo" % key)
 		elif int(prices[key]) < 0:
 			errors.append("\"precos\": preço de '%s' não pode ser negativo" % key)
 		else:
 			level.price_overrides[key] = int(prices[key])
 
+	level.big_distances = bool(raw.get("distancias_grandes", false))
+	var default_meters := LevelData.BIG_DISTANCE_METERS if level.big_distances else Catalog.meters_per_cell()
+	level.meters_per_cell = float(raw.get("metros_por_quadrado", default_meters))
+	level.device_scale = LevelData.BIG_DEVICE_SCALE if level.big_distances else 1.0
+	if level.meters_per_cell <= 0 or level.meters_per_cell > 1000:
+		errors.append("\"metros_por_quadrado\" (%s) precisa estar entre 0 e 1000" % level.meters_per_cell)
 	var size_raw: Array = raw.get("tamanho", [MapGeometry.DEFAULT_SIZE.x, MapGeometry.DEFAULT_SIZE.y])
 	level.map_size = Vector2i(int(size_raw[0]), int(size_raw[1]))
 	if level.map_size.x < MapGeometry.MIN_SIZE.x or level.map_size.y < MapGeometry.MIN_SIZE.y \
@@ -154,9 +164,6 @@ static func parse(raw: Dictionary, errors: Array[String]) -> LevelData:
 		if type not in VALID_TYPES:
 			errors.append("tipo inválido '%s' no dispositivo '%s' (use %s)" % [type, id, VALID_TYPES])
 			continue
-		if type == "servidor":
-			errors.append("'%s': servidores não ficam fixos no mapa, o jogador compra na Loja (coloque um servidor na \"loja\" e use \"servidores_minimos\")" % id)
-			continue
 		if not IpUtils.is_valid_ip(ip):
 			errors.append("IP inválido '%s' no dispositivo '%s'" % [ip, id])
 		if not d.has("posicao"):
@@ -183,14 +190,18 @@ static func parse(raw: Dictionary, errors: Array[String]) -> LevelData:
 		errors.append("\"pacotes\" (lista de origem/destino) não é mais usado: os pacotes são sorteados. Use \"quantidade_pacotes\".")
 	level.packet_count = int(raw.get("quantidade_pacotes", DEFAULT_PACKET_COUNT))
 	level.min_servers = int(raw.get("servidores_minimos", 0))
+	level.server_traffic_only = str(raw.get("trafego", "")) == "servidores"
+	if level.server_traffic_only and maxi(level.fixed_server_count(), level.min_servers) == 0:
+		errors.append("\"trafego\": \"servidores\" precisa de pelo menos um servidor (fixo ou em \"servidores_minimos\")")
 	var computers := level.computer_count()
-	if level.min_servers > 0 and not level.sells_servers():
-		errors.append("\"servidores_minimos\" é %d, mas nenhum servidor está à venda na \"loja\"" % level.min_servers)
-	if computers == 0 or (computers == 1 and level.min_servers == 0):
-		errors.append("o mapa precisa de pelo menos 2 computadores, ou 1 computador e \"servidores_minimos\" ≥ 1, para trocar pacotes")
-	elif level.packet_count < computers + level.min_servers:
-		errors.append("\"quantidade_pacotes\" (%d) é menor que computadores + servidores mínimos (%d): cada um precisa enviar pelo menos 1 pacote" % [
-			level.packet_count, computers + level.min_servers])
+	var fixed_servers := level.fixed_server_count()
+	if level.min_servers > fixed_servers and not level.sells_servers():
+		errors.append("\"servidores_minimos\" é %d e o mapa tem %d servidor(es) fixo(s), mas nenhum servidor está à venda na \"loja\"" % [level.min_servers, fixed_servers])
+	if computers == 0 or (computers == 1 and maxi(fixed_servers, level.min_servers) == 0):
+		errors.append("o mapa precisa de pelo menos 2 computadores, ou 1 computador e um servidor (fixo ou obrigatório), para trocar pacotes")
+	elif level.packet_count < level.min_endpoints():
+		errors.append("\"quantidade_pacotes\" (%d) é menor que computadores + servidores (%d): cada um precisa enviar pelo menos 1 pacote" % [
+			level.packet_count, level.min_endpoints()])
 	if level.allowed_losses > level.total_packets():
 		errors.append("\"perdas_permitidas\" (%d) é maior que o número de pacotes (%d)" % [level.allowed_losses, level.total_packets()])
 

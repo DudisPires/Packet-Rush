@@ -17,7 +17,8 @@ static func build(devices: Array[Device], cables: Array[Cable], wireless_links: 
 	for c in cables:
 		if c.is_cut() or not c.is_complete():
 			continue
-		graph.add_edge(c.device_a.device_id, c.device_b.device_id, cable_latency_ms)
+		# A fibra óptica tem atraso menor (latency_factor < 1).
+		graph.add_edge(c.device_a.device_id, c.device_b.device_id, maxi(1, roundi(cable_latency_ms * c.latency_factor)))
 	for link in wireless_links:
 		graph.add_edge(link[0].device_id, link[1].device_id, wifi_latency_ms, true)
 	return graph

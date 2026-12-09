@@ -66,6 +66,8 @@ o **Glossário** direto na explicação daquele termo.
 | Encaixar no grid / posição livre | Botão **Grid** (canto de baixo do mapa): livre = passos de 0,1 m para equipamentos e curvas |
 | Remover um trecho do cabo | Clique direito no trecho (o resto fica com ponta solta) |
 | Remover o cabo inteiro | Shift + clique direito no cabo |
+| Escolher o tipo de cabo | Clicar em **Cabo Ethernet** ou **Fibra óptica** na Loja |
+| Recomeçar a rede do zero | Botão **Limpar rede** (canto de baixo do mapa) |
 | Cancelar seleção | `Esc` |
 
 ### Fases atuais
@@ -80,20 +82,22 @@ o **Glossário** direto na explicação daquele termo.
 | 6 - Topologia | Topologia em estrela e em árvore, switches ligados entre si | 11 computadores num corredor com 4 salas | switch de 4 e de 8 portas, servidor (1 obrigatório) |
 | 7 - Redundância | Redundância, topologia em anel, perda de pacotes. Evento: **rompimento de cabo** | 7 computadores em 3 salas com redes diferentes, separadas por paredes | switch e roteador |
 | 8 - Desafio do Campus | Tudo junto. Eventos: **interferência** no Wi-Fi e **ataque DDoS** | 9 computadores em 2 redes, dos dois lados de um prédio que bloqueia cabos | switch, roteador e servidor (2 obrigatórios) |
+| 9 - AAGIS no Campus | Servidor central, fibra óptica em longas distâncias, rede de vários prédios | 9 computadores em prédios espalhados pelo morro e 2 servidores fixos, em escala de distâncias grandes | switch e fibra óptica |
+| 10 - Obras em SJDR | Obras que rompem fibra, redundância com servidor espelho, fibra x Ethernet. Evento: **rompimento de cabo** (só fibra, repetido) | 6 casas pela cidade, um córrego no meio e o servidor da Ynos | switch, roteador, servidor e fibra óptica |
 
 ### Glossário
 
 O **Glossário** pode ser aberto pelo botão na capa ou no topo de cada fase, e também
-clicando em qualquer termo marcado com o livro 📖. Ele reúne 25 termos de redes,
+clicando em qualquer termo marcado com o livro 📖. Ele reúne 27 termos de redes,
 organizados em categorias:
 
 | Categoria | Termos |
 | --- | --- |
-| Fundamentos | Rede de computadores, pacote, origem e destino, cabo de rede, porta de rede, rede local (LAN), Wi-Fi, modelo cliente-servidor, topologia de rede |
+| Fundamentos | Rede de computadores, pacote, origem e destino, cabo de rede, fibra óptica, porta de rede, rede local (LAN), Wi-Fi, modelo cliente-servidor, topologia de rede |
 | Endereçamento | Endereço IP, sub-rede, máscara de sub-rede, gateway padrão, DHCP, endereço MAC |
 | Dispositivos | Computador (host), servidor, switch, roteador |
 | Desempenho | Latência, salto (hop), perda de pacotes |
-| Falhas e segurança | Redundância, interferência eletromagnética, ataque DDoS |
+| Falhas e segurança | Redundância, servidor espelho, interferência eletromagnética, ataque DDoS |
 
 Os termos ficam em `jogo-packet-rush/levels/glossario.json` e podem ser editados sem
 mexer no código.
@@ -169,7 +173,7 @@ Detalhes em [ARQUITETURA.md](ARQUITETURA.md#editor-de-fases-toolslevel_editor).
 ```
 Packet-Rush/
 ├─ ARQUITETURA.md        Arquitetura, convenções e como adicionar fases
-├─ docs/                 Documento de design, mockup e capturas de tela
+├─ docs/                 Documento de design, mockup, capturas de tela e a capa (capa.png)
 └─ jogo-packet-rush/     Projeto Godot
    ├─ levels/            Fases, textos e glossário em JSON (fácil de editar)
    ├─ scenes/            Cenas e scripts (título, fase, dispositivos, rede, UI)

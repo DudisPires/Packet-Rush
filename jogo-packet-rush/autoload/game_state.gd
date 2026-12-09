@@ -5,6 +5,8 @@ const LEVEL_SELECT_SCENE := "res://scenes/level_select/level_select.tscn"
 const LEVEL_SCENE := "res://scenes/level/level.tscn"
 const LEVEL_EDITOR_SCENE := "res://tools/level_editor/level_editor.tscn"
 const SAVE_PATH := "user://progresso.cfg"
+## Redes montadas pelo jogador em cada fase (restauradas ao repetir/reabrir a fase).
+const NETWORKS_PATH := "user://redes.json"
 ## Ordem das fases da campanha.
 const CAMPAIGN_PATH := "res://levels/fases.json"
 ## Argumento de linha de comando para abrir uma fase direto (usado pelo editor):
@@ -20,6 +22,7 @@ var test_mode := false
 
 var _welcome_seen := false
 var _best_stars := {}  # nome do arquivo da fase (ex.: "fase_1") -> melhor nº de estrelas (1 a 3)
+var _networks := {}  # nome do arquivo da fase -> rede montada (NetworkArea.export_network)
 
 
 func _ready() -> void:
@@ -32,6 +35,7 @@ func _ready() -> void:
 			get_tree().change_scene_to_file.call_deferred(LEVEL_SCENE)
 			return
 	_load_progress()
+	_load_networks()
 
 
 static func load_campaign() -> Array[String]:
@@ -175,3 +179,32 @@ func _load_progress() -> void:
 		var stars: int = config.get_value("estrelas", key, 0)
 		if stars > 0:
 			_best_stars[key] = stars
+
+
+# --- Rede montada em cada fase ---
+# Guardada a cada mudança e restaurada quando a fase é aberta de novo (repetir ou pela
+# seleção de fases). No modo teste do editor fica só na memória, não vai para o arquivo.
+
+func get_saved_network(path: String) -> Dictionary:
+	return _networks.get(_progress_key(path), {})
+
+
+func save_network(path: String, network: Dictionary) -> void:
+	var key := _progress_key(path)
+	if network.get("equipamentos", []).is_empty() and network.get("cabos", []).is_empty():
+		_networks.erase(key)
+	else:
+		_networks[key] = network
+	if test_mode:
+		return
+	var file := FileAccess.open(NETWORKS_PATH, FileAccess.WRITE)
+	if file:
+		file.store_string(JSON.stringify(_networks))
+
+
+func _load_networks() -> void:
+	if not FileAccess.file_exists(NETWORKS_PATH):
+		return
+	var data = JSON.parse_string(FileAccess.get_file_as_string(NETWORKS_PATH))
+	if typeof(data) == TYPE_DICTIONARY:
+		_networks = data

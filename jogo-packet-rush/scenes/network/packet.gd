@@ -26,7 +26,7 @@ func travel(points: Array[Vector2], durations: Array[float]) -> void:
 
 func arrive() -> void:
 	var tween := create_tween()
-	tween.tween_property(self, "scale", Vector2(0.2, 0.2), 0.2)
+	tween.tween_property(self, "scale", scale * 0.2, 0.2)
 	await tween.finished
 	queue_free()
 
@@ -34,7 +34,7 @@ func arrive() -> void:
 func drop() -> void:
 	color = UIStyle.DANGER
 	var tween := create_tween().set_parallel()
-	tween.tween_property(self, "scale", Vector2(2.5, 2.5), 0.4)
+	tween.tween_property(self, "scale", scale * 2.5, 0.4)
 	tween.tween_property(self, "modulate:a", 0.0, 0.4)
 	await tween.finished
 	queue_free()

@@ -12,8 +12,8 @@ const SIZE := Vector2(64, 52)
 	set(value):
 		texture = value
 		queue_redraw()
-## Expressão da carinha do computador: "feliz", "falando" (boca aberta), "surpreso"
-## ou "triste".
+## Expressão da carinha do computador: "feliz", "falando" (boca aberta), "surpreso",
+## "piscando" (olhos fechados) ou "triste".
 var face := "feliz":
 	set(value):
 		if face != value:
@@ -56,6 +56,15 @@ func _draw_face() -> void:
 				"....##....",
 				"...#..#...",
 				"....##....",
+			]
+		"piscando":
+			rows = [
+				"..........",
+				"..........",
+				".##....##.",
+				"..#....#..",
+				"...####...",
+				"..........",
 			]
 		"surpreso":
 			rows = [

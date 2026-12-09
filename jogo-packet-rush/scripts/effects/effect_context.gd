@@ -45,9 +45,11 @@ func pick_device(device_id: String, type_name: String) -> Device:
 
 
 ## Sorteia um cabo funcionando. only_infrastructure: prefere cabos entre switches e
-## roteadores; se a rede não tiver nenhum, sorteia entre todos.
-func pick_cable(only_infrastructure := false) -> Cable:
-	var options := area.get_cables().filter(func(c): return not c.is_cut() and c.is_complete())
+## roteadores; se a rede não tiver nenhum, sorteia entre todos. only_fiber: só cabos de
+## fibra óptica.
+func pick_cable(only_infrastructure := false, only_fiber := false) -> Cable:
+	var options := area.get_cables().filter(func(c):
+		return not c.is_cut() and c.is_complete() and (not only_fiber or c.cable_type == Catalog.CABLE_FIBER))
 	if only_infrastructure:
 		var infrastructure := options.filter(func(c): return _is_infrastructure(c))
 		if not infrastructure.is_empty():

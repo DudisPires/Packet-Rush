@@ -7,6 +7,15 @@ const DATA_PATH := "res://levels/catalogo.json"
 const CABLE_PRICE_KEY := "cabo_ethernet_por_metro"
 ## Chave do adicional por metro de cabo passando por dentro de paredes.
 const CABLE_WALL_PRICE_KEY := "cabo_parede_por_metro"
+## Tipos de cabo. A fibra óptica é mais cara por metro, mas o pacote passa mais rápido.
+const CABLE_ETHERNET := "ethernet"
+const CABLE_FIBER := "fibra"
+## Chave do preço do metro de fibra (no catálogo e nos "precos" de uma fase).
+const CABLE_FIBER_PRICE_KEY := "cabo_fibra_por_metro"
+## Chave do custo inicial (fixo) de cada cabo de fibra.
+const CABLE_FIBER_INITIAL_KEY := "cabo_fibra_inicial"
+## Id que põe a fibra na "loja" de uma fase (o cabo Ethernet está sempre à venda).
+const CABLE_FIBER_SHOP_ID := "cabo_fibra"
 
 static var _data := {}
 
@@ -28,6 +37,24 @@ static func meters_per_cell() -> float:
 
 static func cable_price_per_meter() -> int:
 	return int(_load().get(CABLE_PRICE_KEY, 10))
+
+
+static func fiber_price_per_meter() -> int:
+	return int(_load().get(CABLE_FIBER_PRICE_KEY, 6))
+
+
+## Custo fixo de cada cabo de fibra (instalação), além do preço por metro.
+static func fiber_initial_price() -> int:
+	return int(_load().get(CABLE_FIBER_INITIAL_KEY, 120))
+
+
+## Fração do atraso do cabo Ethernet que a fibra leva (0.3 = 30%).
+static func fiber_latency_factor() -> float:
+	return float(_load().get("fibra_fator_latencia", 0.3))
+
+
+static func cable_type_name(cable_type: String) -> String:
+	return "Fibra óptica" if cable_type == CABLE_FIBER else "Cabo Ethernet"
 
 
 static func cable_wall_price_per_meter() -> int:

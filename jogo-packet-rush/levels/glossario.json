@@ -23,7 +23,13 @@
 			"id": "cabo_rede",
 			"termo": "Cabo de rede",
 			"categoria": "Fundamentos",
-			"texto": "É a ligação física entre dois dispositivos. O mais comum é o cabo de [b]par trançado[/b] com conector [b]RJ-45[/b], que funciona bem até cerca de 100 metros.\n\nPara distâncias maiores usa-se [b]fibra óptica[/b], que transmite luz em vez de eletricidade. E o [g=wifi]Wi-Fi[/g] faz o mesmo papel do cabo, só que por ondas de rádio.\n\nCada cabo ocupa uma [g=porta_rede]porta de rede[/g] em cada ponta e soma um pouco de [g=latencia]latência[/g]."
+			"texto": "É a ligação física entre dois dispositivos. O mais comum é o cabo de [b]par trançado[/b] com conector [b]RJ-45[/b], que funciona bem até cerca de 100 metros.\n\nPara distâncias maiores usa-se [g=fibra_optica]fibra óptica[/g], que transmite luz em vez de eletricidade. E o [g=wifi]Wi-Fi[/g] faz o mesmo papel do cabo, só que por ondas de rádio.\n\nCada cabo ocupa uma [g=porta_rede]porta de rede[/g] em cada ponta e soma um pouco de [g=latencia]latência[/g]."
+		},
+		{
+			"id": "fibra_optica",
+			"termo": "Fibra óptica",
+			"categoria": "Fundamentos",
+			"texto": "É um [g=cabo_rede]cabo[/g] que transmite os dados como [b]pulsos de luz[/b] dentro de um fio muito fino de vidro ou plástico, em vez de eletricidade.\n\nChega a [b]quilômetros de distância[/b] sem perder qualidade, é mais rápida e não sofre [g=interferencia]interferência eletromagnética[/g]. Por isso liga prédios, bairros e cidades.\n\nEm troca, a instalação é mais cara e delicada: precisa de equipamento e mão de obra especializada, e uma obra que escave no lugar errado pode rompê-la."
 		},
 		{
 			"id": "porta_rede",
@@ -140,10 +146,16 @@
 			"texto": "Redundância é ter [b]mais de um caminho[/b] (ou equipamento) para a mesma comunicação. Se um [g=cabo_rede]cabo[/g] rompe ou um equipamento quebra, os [g=pacote]pacotes[/g] seguem pelo caminho alternativo e a rede continua funcionando.\n\nSem redundância, uma única falha pode causar [g=perda_pacotes]perda de pacotes[/g] e deixar dispositivos isolados. O custo é gastar mais em cabos e equipamentos, por isso redes importantes (bancos, hospitais, provedores) investem nisso."
 		},
 		{
+			"id": "servidor_espelho",
+			"termo": "Servidor espelho",
+			"categoria": "Falhas e segurança",
+			"texto": "É uma [b]cópia[/b] de um [g=servidor]servidor[/g], com os mesmos dados e serviços, instalada em outro lugar da rede.\n\nSe o servidor principal cai (por exemplo, num [g=ddos]ataque DDoS[/g]) ou fica isolado porque um [g=cabo_rede]cabo[/g] rompeu, os clientes passam a ser atendidos pelo espelho e o serviço continua no ar.\n\nÉ uma forma de [g=redundancia]redundância[/g]: custa um servidor a mais, mas evita [g=perda_pacotes]perda de pacotes[/g] quando algo falha."
+		},
+		{
 			"id": "interferencia",
 			"termo": "Interferência eletromagnética",
 			"categoria": "Falhas e segurança",
-			"texto": "São sinais indesejados que [b]atrapalham a transmissão[/b]. Motores e máquinas industriais, fornos de micro-ondas, outras redes sem fio e até paredes de metal podem causá-la.\n\nNo [g=wifi]Wi-Fi[/g], a interferência [b]reduz o alcance[/b] e a qualidade do sinal. Em cabos, ela pode corromper os dados; por isso existem cabos blindados e a [b]fibra óptica[/b], que usa luz e não sofre esse problema."
+			"texto": "São sinais indesejados que [b]atrapalham a transmissão[/b]. Motores e máquinas industriais, fornos de micro-ondas, outras redes sem fio e até paredes de metal podem causá-la.\n\nNo [g=wifi]Wi-Fi[/g], a interferência [b]reduz o alcance[/b] e a qualidade do sinal. Em cabos, ela pode corromper os dados; por isso existem cabos blindados e a [g=fibra_optica]fibra óptica[/g], que usa luz e não sofre esse problema."
 		},
 		{
 			"id": "ddos",

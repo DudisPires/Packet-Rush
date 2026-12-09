@@ -1,9 +1,8 @@
-[gd_scene load_steps=5 format=3 uid="uid://5fcfueo11dj3"]
+[gd_scene load_steps=4 format=3 uid="uid://5fcfueo11dj3"]
 
 [ext_resource type="Script" uid="uid://cqhxh0xh3rvgw" path="res://scenes/title/title_screen.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/ui/glossary_panel.tscn" id="2"]
-[ext_resource type="Script" path="res://scenes/title/title_background.gd" id="3"]
-[ext_resource type="Script" path="res://scenes/title/logo_icon.gd" id="4"]
+[ext_resource type="Script" path="res://scenes/title/cover_art.gd" id="3"]
 
 [node name="TitleScreen" type="Control"]
 layout_mode = 3
@@ -14,16 +13,8 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1")
 
-[node name="Background" type="ColorRect" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-color = Color(0.027, 0.067, 0.122, 1)
-
-[node name="NetworkBackground" type="Control" parent="."]
+[node name="CoverArt" type="Control" parent="."]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -32,89 +23,42 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("3")
+show_tags = false
+animated = true
 
-[node name="Center" type="CenterContainer" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="MenuPanel" type="PanelContainer" parent="Center"]
+[node name="Menu" type="VBoxContainer" parent="."]
 unique_name_in_owner = true
-layout_mode = 2
+layout_mode = 0
+theme_override_constants/separation = 12
 
-[node name="Menu" type="VBoxContainer" parent="Center/MenuPanel"]
+[node name="MainRow" type="HBoxContainer" parent="Menu"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 12
 
-[node name="TitleRow" type="HBoxContainer" parent="Center/MenuPanel/Menu"]
-layout_mode = 2
-alignment = 1
-theme_override_constants/separation = 18
-
-[node name="Logo" type="Control" parent="Center/MenuPanel/Menu/TitleRow"]
-custom_minimum_size = Vector2(84, 84)
-layout_mode = 2
-script = ExtResource("4")
-
-[node name="TitleBox" type="VBoxContainer" parent="Center/MenuPanel/Menu/TitleRow"]
-layout_mode = 2
-alignment = 1
-theme_override_constants/separation = 0
-
-[node name="Title" type="Label" parent="Center/MenuPanel/Menu/TitleRow/TitleBox"]
+[node name="PlayButton" type="Button" parent="Menu/MainRow"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 52)
 layout_mode = 2
-text = "PACKET RUSH"
-
-[node name="Spacer" type="Control" parent="Center/MenuPanel/Menu"]
-custom_minimum_size = Vector2(0, 16)
-layout_mode = 2
-
-[node name="PlayButton" type="Button" parent="Center/MenuPanel/Menu"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(300, 54)
-layout_mode = 2
-size_flags_horizontal = 4
 text = "Jogar"
 
-[node name="GlossaryButton" type="Button" parent="Center/MenuPanel/Menu"]
+[node name="GlossaryButton" type="Button" parent="Menu/MainRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(300, 54)
+custom_minimum_size = Vector2(170, 52)
 layout_mode = 2
-size_flags_horizontal = 4
 text = "Glossário"
 
-[node name="EditorButton" type="Button" parent="Center/MenuPanel/Menu"]
+[node name="QuitButton" type="Button" parent="Menu/MainRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(300, 54)
+custom_minimum_size = Vector2(140, 52)
 layout_mode = 2
-size_flags_horizontal = 4
-text = "Editor de Fases"
-
-[node name="QuitButton" type="Button" parent="Center/MenuPanel/Menu"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(300, 54)
-layout_mode = 2
-size_flags_horizontal = 4
 text = "Sair"
 
-[node name="Footer" type="Label" parent="."]
+[node name="EditorButton" type="Button" parent="Menu"]
 unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -40.0
-offset_bottom = -14.0
-grow_horizontal = 2
-grow_vertical = 0
-mouse_filter = 2
-text = "Eduardo Monteiro  ·  Felipe Paiva  ·  Davi Kreppel  ·  Leonardo Vieira"
-horizontal_alignment = 1
+custom_minimum_size = Vector2(170, 44)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Editor de Fases"
 
 [node name="GlossaryPanel" parent="." instance=ExtResource("2")]
 unique_name_in_owner = true
